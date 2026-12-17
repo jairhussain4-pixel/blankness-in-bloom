@@ -128,22 +128,25 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(screen.getByText("$17")).toBeInTheDocument();
     expect(screen.getByText(/Includes 2 Free Bonuses/i)).toBeInTheDocument();
 
-    // Step 1 and Step 3 start empty with clear placeholders
+    // Step 1 and Step 3 start empty with clear example hints and placeholders
     const nameInput = screen.getByLabelText(/Child's name/i);
     const fromInput = screen.getByLabelText(/Who is it from\?/i);
     expect(nameInput).toHaveValue("");
     expect(nameInput).toHaveAttribute("placeholder", "e.g., Noah");
     expect(fromInput).toHaveValue("");
-    expect(fromInput).toHaveAttribute("placeholder", "e.g., Love, Grandma & Grandpa or Mom & Dad");
+    expect(fromInput).toHaveAttribute("placeholder", "e.g., Love, Grandma & Grandpa");
 
-    // Step 2 heading + 4 short labels + Live Preview example + initial CTA
+    // Step 2 heading + Boy/Girl toggle + 2 Boy options visible initially
     expect(
       screen.getByText("Choose who looks most like your child or grandchild"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Boy · Light")).toBeInTheDocument();
-    expect(screen.getByText("Boy · Brown")).toBeInTheDocument();
-    expect(screen.getByText("Girl · Light")).toBeInTheDocument();
-    expect(screen.getByText("Girl · Brown")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Boy" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Girl" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("Light skin · Brown hair")).toBeInTheDocument();
+    expect(screen.getByText("Brown skin · Dark hair")).toBeInTheDocument();
+    expect(screen.queryByText("Light skin · Blonde/light brown hair")).not.toBeInTheDocument();
+    expect(screen.queryByText("Brown skin · Dark curly hair")).not.toBeInTheDocument();
+
     expect(screen.getByText(/Live Preview — updates as you type/i)).toBeInTheDocument();
     expect(
       screen.getByAltText("Live cover preview: The Night Noah Saved Christmas"),
@@ -175,21 +178,28 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     }
     expect(screen.getByText("8 / 8")).toBeInTheDocument();
 
-    // Typing updates live cover preview, dedication, CTA, and localStorage
+    // Switching Girl toggle reveals 2 Girl options & updates live cover preview immediately
     fireEvent.change(nameInput, { target: { value: "Sophia" } });
-    fireEvent.click(screen.getByRole("button", { name: /Girl · light skin, golden-brown hair/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Girl" }));
+    expect(screen.getByText("Light skin · Blonde/light brown hair")).toBeInTheDocument();
+    expect(screen.getByText("Brown skin · Dark curly hair")).toBeInTheDocument();
+    expect(
+      screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
+    ).toHaveAttribute("src", "/img/cover-girl-light.jpg");
+
+    fireEvent.click(screen.getByRole("button", { name: /Girl · Brown skin · Dark curly hair/i }));
     fireEvent.change(fromInput, { target: { value: "Love, Nana" } });
 
     expect(
       screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
-    ).toHaveAttribute("src", "/img/cover-girl-light.jpg");
+    ).toHaveAttribute("src", "/img/cover-girl-dark.jpg");
     expect(screen.getByText("Love, Nana")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Get Sophia's Christmas Book — \$17/i }),
     ).toBeInTheDocument();
     expect(loadBookState()).toMatchObject({
       name: "Sophia",
-      char: "girl-light",
+      char: "girl-dark",
       from: "Love, Nana",
     });
   });

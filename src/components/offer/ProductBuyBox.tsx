@@ -62,11 +62,23 @@ export function ProductBuyBox({
   onCheckoutClick,
 }: ProductBuyBoxProps) {
   const selectedChar = CHARACTERS.find((c) => c.key === charKey) ?? CHARACTERS[0];
+  const selectedGender = selectedChar?.gender ?? "boy";
+  const selectedTone = selectedChar?.tone ?? "light";
+  const matchingChars = CHARACTERS.filter((c) => c.gender === selectedGender);
   const trimmedFrom = fromValue.trim();
   const isLongName = displayName.length > 9;
   const ctaLabel = hasCustomName
     ? `Get ${displayName}'s Christmas Book — $17`
     : "Get Your Personalized Christmas Book — $17";
+
+  const handleGenderSelect = (gender: "boy" | "girl") => {
+    const nextChar =
+      CHARACTERS.find((c) => c.gender === gender && c.tone === selectedTone) ??
+      CHARACTERS.find((c) => c.gender === gender);
+    if (nextChar && nextChar.key !== charKey) {
+      onCharChange(nextChar.key);
+    }
+  };
 
   return (
     <div className="flex flex-col">
@@ -114,12 +126,13 @@ export function ProductBuyBox({
         <div>
           <label
             htmlFor="name"
-            className="flex items-center font-bold text-[#1C4D34] text-sm sm:text-base mb-1.5"
+            className="flex items-center flex-wrap font-bold text-[#1C4D34] text-sm sm:text-base mb-1.5"
           >
             <span className="inline-grid place-items-center w-6 h-6 rounded-full bg-[#AA2022] text-white text-xs font-bold mr-2 shrink-0">
               1
             </span>
-            Child&apos;s name
+            <span>Child&apos;s name</span>
+            <span className="ml-1.5 font-normal text-xs sm:text-sm text-[#6d6258]">(e.g., Noah)</span>
           </label>
           <input
             type="text"
@@ -131,19 +144,43 @@ export function ProductBuyBox({
             placeholder="e.g., Noah"
             value={nameValue}
             onChange={(e) => onNameChange(e.target.value)}
-            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] placeholder:text-[#9c8f82] focus:outline-none focus:border-[#C49634]"
+            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] font-normal not-italic placeholder:text-neutral-400 placeholder:italic focus:outline-none focus:border-[#C49634]"
           />
         </div>
 
-        <fieldset className="mt-3.5">
-          <legend className="flex items-center font-bold text-[#1C4D34] text-sm sm:text-base mb-2">
+        <fieldset className="mt-4">
+          <legend className="flex items-center font-bold text-[#1C4D34] text-sm sm:text-base mb-2.5">
             <span className="inline-grid place-items-center w-6 h-6 rounded-full bg-[#AA2022] text-white text-xs font-bold mr-2 shrink-0">
               2
             </span>
             Choose who looks most like your child or grandchild
           </legend>
-          <div id="chars" className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
-            {CHARACTERS.map((char) => {
+
+          {/* Boy / Girl Toggle */}
+          <div role="group" aria-label="Choose Boy or Girl" className="grid grid-cols-2 gap-2.5 mb-3">
+            {(["boy", "girl"] as const).map((gender) => {
+              const isActive = selectedGender === gender;
+              return (
+                <button
+                  key={gender}
+                  type="button"
+                  onClick={() => handleGenderSelect(gender)}
+                  aria-pressed={isActive}
+                  className={`py-2.5 px-4 rounded-full font-bold text-sm sm:text-base border-2 transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-[#1C4D34] border-[#1C4D34] text-white shadow-sm"
+                      : "bg-[#fffdf7] border-[#e0cfa8] text-[#2D2621] hover:border-[#1C4D34]/60"
+                  }`}
+                >
+                  {gender === "boy" ? "Boy" : "Girl"}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 2 Side-by-Side Portrait Cards for Selected Gender */}
+          <div id="chars" className="grid grid-cols-2 gap-3">
+            {matchingChars.map((char) => {
               const isSelected = charKey === char.key;
               return (
                 <button
@@ -151,7 +188,7 @@ export function ProductBuyBox({
                   type="button"
                   onClick={() => onCharChange(char.key)}
                   title={char.label}
-                  aria-label={char.label}
+                  aria-label={`${char.gender === "boy" ? "Boy" : "Girl"} · ${char.toneLabel}`}
                   aria-pressed={isSelected}
                   className={`relative flex flex-col rounded-[12px] overflow-hidden border-[3px] transition-all cursor-pointer p-0 bg-white ${
                     isSelected
@@ -162,26 +199,26 @@ export function ProductBuyBox({
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-[#AA2022] text-white shadow flex items-center justify-center"
+                      className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-[#AA2022] text-white shadow flex items-center justify-center"
                     >
-                      <Check className="w-3 h-3 stroke-[3]" />
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </span>
                   )}
-                  <div className="w-full aspect-square overflow-hidden bg-[#0c1834]">
+                  <div className="w-full aspect-[4/5] overflow-hidden bg-[#0c1834]">
                     <img
                       src={char.thumb}
-                      alt={char.shortLabel}
-                      width={160}
-                      height={160}
-                      className="w-full h-full object-cover object-top scale-[1.35] origin-[35%_0%] block"
+                      alt={char.toneLabel}
+                      width={320}
+                      height={400}
+                      className="w-full h-full object-cover object-[35%_20%] block"
                     />
                   </div>
                   <span
-                    className={`w-full py-1 px-0.5 text-[10px] sm:text-xs font-bold text-center leading-tight whitespace-nowrap ${
+                    className={`w-full flex-1 flex items-center justify-center py-2 px-2 text-xs sm:text-[13px] font-bold text-center leading-snug ${
                       isSelected ? "bg-[#AA2022] text-white" : "bg-[#FBF5E6] text-[#2D2621]"
                     }`}
                   >
-                    {char.shortLabel}
+                    {char.toneLabel}
                   </span>
                 </button>
               );
@@ -189,7 +226,7 @@ export function ProductBuyBox({
           </div>
         </fieldset>
 
-        <div className="mt-3.5">
+        <div className="mt-4">
           <label
             htmlFor="from"
             className="flex items-center flex-wrap font-bold text-[#1C4D34] text-sm sm:text-base mb-1.5"
@@ -197,8 +234,10 @@ export function ProductBuyBox({
             <span className="inline-grid place-items-center w-6 h-6 rounded-full bg-[#AA2022] text-white text-xs font-bold mr-2 shrink-0">
               3
             </span>
-            Who is it from?
-            <span className="ml-1.5 font-normal text-xs sm:text-sm text-[#6d6258]">(optional)</span>
+            <span>Who is it from?</span>
+            <span className="ml-1.5 font-normal text-xs sm:text-sm text-[#6d6258]">
+              (optional — e.g., Love, Grandma &amp; Grandpa)
+            </span>
           </label>
           <input
             type="text"
@@ -206,10 +245,10 @@ export function ProductBuyBox({
             name="dedicationFrom"
             maxLength={60}
             enterKeyHint="done"
-            placeholder="e.g., Love, Grandma & Grandpa or Mom & Dad"
+            placeholder="e.g., Love, Grandma & Grandpa"
             value={fromValue}
             onChange={(e) => onFromChange(e.target.value)}
-            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] placeholder:text-[#9c8f82] focus:outline-none focus:border-[#C49634]"
+            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] font-normal not-italic placeholder:text-neutral-400 placeholder:italic focus:outline-none focus:border-[#C49634]"
           />
         </div>
 

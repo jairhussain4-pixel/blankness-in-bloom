@@ -33,6 +33,9 @@ export const INITIAL_FORM_STATE: BookState = {
 
 export const CHARACTERS: ReadonlyArray<{
   key: CharacterKey;
+  gender: "boy" | "girl";
+  tone: "light" | "dark";
+  toneLabel: string;
   shortLabel: string;
   label: string;
   thumb: string;
@@ -41,6 +44,9 @@ export const CHARACTERS: ReadonlyArray<{
 }> = [
   {
     key: "boy-light",
+    gender: "boy",
+    tone: "light",
+    toneLabel: "Light skin · Brown hair",
     shortLabel: "Boy · Light",
     label: "Boy · light skin, sandy-brown hair",
     thumb: "/img/thumb-boy-light.jpg",
@@ -49,6 +55,9 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "boy-dark",
+    gender: "boy",
+    tone: "dark",
+    toneLabel: "Brown skin · Dark hair",
     shortLabel: "Boy · Brown",
     label: "Boy · brown skin, dark curly hair",
     thumb: "/img/thumb-boy-dark.jpg",
@@ -57,6 +66,9 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "girl-light",
+    gender: "girl",
+    tone: "light",
+    toneLabel: "Light skin · Blonde/light brown hair",
     shortLabel: "Girl · Light",
     label: "Girl · light skin, golden-brown hair",
     thumb: "/img/thumb-girl-light.jpg",
@@ -65,6 +77,9 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "girl-dark",
+    gender: "girl",
+    tone: "dark",
+    toneLabel: "Brown skin · Dark curly hair",
     shortLabel: "Girl · Brown",
     label: "Girl · brown skin, dark curly hair",
     thumb: "/img/thumb-girl-dark.jpg",
