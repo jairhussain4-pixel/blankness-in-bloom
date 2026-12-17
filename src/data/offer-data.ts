@@ -86,6 +86,36 @@ export const GALLERY_SLIDES: ReadonlyArray<{
     alt: "Choose from 4 illustrated Christmas characters for boys and girls",
     label: "4 Characters",
   },
+  {
+    id: "hero-slide-4",
+    src: "/img/hero-slide-4-book-in-hands.jpg",
+    alt: "Printed copy of The Night Noah Saved Christmas held in hands",
+    label: "Book in Hands",
+  },
+  {
+    id: "hero-slide-5",
+    src: "/img/hero-slide-5-open-story-spread.jpg",
+    alt: "Open full-color illustrated story spread on cozy Christmas table",
+    label: "Story Spread",
+  },
+  {
+    id: "hero-slide-6",
+    src: "/img/hero-slide-6-coloring-in-progress.jpg",
+    alt: "Child coloring a black-and-white page from Noah's Christmas Coloring Book",
+    label: "Coloring Page",
+  },
+  {
+    id: "hero-slide-7",
+    src: "/img/hero-slide-7-coloring-completed.jpg",
+    alt: "Completed personalized coloring book pages alongside crayons",
+    label: "Colored Pages",
+  },
+  {
+    id: "hero-slide-8",
+    src: "/img/hero-slide-8-certificate-and-tablet.jpg",
+    alt: "Framed Official Santa's Helper Certificate next to storybook on tablet",
+    label: "Certificate",
+  },
 ];
 
 export const PRODUCT_FEATURES: ReadonlyArray<ProductFeature> = [

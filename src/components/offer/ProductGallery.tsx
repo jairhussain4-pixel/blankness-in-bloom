@@ -8,9 +8,90 @@ interface ProductGalleryProps {
   onSelectIndex: (index: number) => void;
 }
 
+interface SwipeOrigin {
+  x: number;
+  y: number;
+}
+
+const SWIPE_THRESHOLD_PX = 40;
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest("button") !== null;
+}
+
+function attachHorizontalSwipe(
+  el: HTMLElement | null,
+  onStep: (delta: number) => void,
+  enableMouseDrag: boolean,
+): () => void {
+  if (!el) return () => {};
+  let touchOrigin: SwipeOrigin | null = null;
+  let mouseOrigin: SwipeOrigin | null = null;
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (isInteractiveTarget(e.target) || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    if (touch) touchOrigin = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const onTouchEnd = (e: TouchEvent) => {
+    const origin = touchOrigin;
+    touchOrigin = null;
+    if (!origin) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - origin.x;
+    const dy = touch.clientY - origin.y;
+    if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      onStep(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const onMouseDown = (e: MouseEvent) => {
+    if (!enableMouseDrag || e.button !== 0 || isInteractiveTarget(e.target)) return;
+    mouseOrigin = { x: e.clientX, y: e.clientY };
+  };
+
+  const onMouseUp = (e: MouseEvent) => {
+    const origin = mouseOrigin;
+    mouseOrigin = null;
+    if (!origin) return;
+    const dx = e.clientX - origin.x;
+    const dy = e.clientY - origin.y;
+    if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      onStep(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const onMouseLeave = () => {
+    mouseOrigin = null;
+  };
+
+  el.addEventListener("touchstart", onTouchStart, { passive: true });
+  el.addEventListener("touchend", onTouchEnd, { passive: true });
+  if (enableMouseDrag) {
+    el.addEventListener("mousedown", onMouseDown);
+    el.addEventListener("mouseup", onMouseUp);
+    el.addEventListener("mouseleave", onMouseLeave);
+  }
+
+  return () => {
+    el.removeEventListener("touchstart", onTouchStart);
+    el.removeEventListener("touchend", onTouchEnd);
+    if (enableMouseDrag) {
+      el.removeEventListener("mousedown", onMouseDown);
+      el.removeEventListener("mouseup", onMouseUp);
+      el.removeEventListener("mouseleave", onMouseLeave);
+    }
+  };
+}
+
 export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryProps) {
   const [zoomOpen, setZoomOpen] = useState(false);
   const dialogRef = useModalDialog(zoomOpen, () => setZoomOpen(false));
+  const galleryRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const lightboxFrameRef = useRef<HTMLDivElement | null>(null);
   const thumbStripRef = useRef<HTMLDivElement | null>(null);
 
   const total = GALLERY_SLIDES.length;
@@ -22,31 +103,64 @@ export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryPro
   };
 
   useEffect(() => {
+    const handleStep = (delta: number) => {
+      const wrapped = (((activeIndex + delta) % total) + total) % total;
+      onSelectIndex(wrapped);
+    };
+    const cleanupMain = attachHorizontalSwipe(frameRef.current, handleStep, true);
+    const cleanupLightbox = attachHorizontalSwipe(lightboxFrameRef.current, handleStep, false);
+    const galleryEl = galleryRef.current;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleStep(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleStep(1);
+      }
+    };
+
+    galleryEl?.addEventListener("keydown", onKeyDown);
+    return () => {
+      cleanupMain();
+      cleanupLightbox();
+      galleryEl?.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeIndex, total, onSelectIndex]);
+
+  useEffect(() => {
     const container = thumbStripRef.current;
     if (!container) return;
     const btn = container.children[activeIndex];
-    if (btn instanceof HTMLElement && typeof btn.scrollIntoView === "function") {
-      btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (btn instanceof HTMLElement && typeof container.scrollTo === "function") {
+      const targetLeft =
+        btn.offsetLeft - container.clientWidth / 2 + btn.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
     }
   }, [activeIndex]);
 
   return (
-    <div className="w-full">
+    <div ref={galleryRef} className="w-full">
       {/* Main Featured Product Frame */}
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#C49634]/40 bg-white group">
+      <div
+        ref={frameRef}
+        className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#C49634]/40 bg-[#FBF5E6] touch-pan-y select-none group"
+      >
         {activeSlide && (
           <img
             src={activeSlide.src}
             alt={activeSlide.alt}
-            width={1082}
-            height={1400}
+            width={1024}
+            height={1024}
+            draggable={false}
             fetchPriority={activeIndex === 0 ? "high" : undefined}
-            className="w-full h-full object-contain bg-[#FBF5E6]"
+            className="w-full h-full object-contain bg-[#FBF5E6] select-none"
           />
         )}
 
         {/* Slide counter badge */}
-        <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#1C4D34]/85 text-white text-xs font-bold">
+        <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#1C4D34]/85 text-white text-xs font-bold pointer-events-none">
           {activeIndex + 1} / {total}
         </div>
 
@@ -94,10 +208,10 @@ export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryPro
         ))}
       </div>
 
-      {/* Clickable Gallery Thumbnails */}
+      {/* Clickable & Scrollable Gallery Thumbnails */}
       <div
         ref={thumbStripRef}
-        className="mt-4 flex gap-2.5 overflow-x-auto pb-2 offer-scrollbar-hide"
+        className="mt-4 flex gap-2 sm:gap-2.5 overflow-x-auto pb-2 px-0.5 scroll-smooth touch-pan-x snap-x offer-scrollbar-hide"
         aria-label="Product gallery thumbnails"
       >
         {GALLERY_SLIDES.map((slide, idx) => {
@@ -109,19 +223,19 @@ export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryPro
               onClick={() => goTo(idx)}
               aria-label={`Select preview: ${slide.label}`}
               aria-current={isActive ? "true" : undefined}
-              className={`shrink-0 w-20 sm:w-24 rounded-md overflow-hidden border-2 transition-all bg-white cursor-pointer ${
+              className={`snap-start shrink-0 w-[72px] sm:w-[82px] rounded-md overflow-hidden border-2 transition-all bg-white cursor-pointer ${
                 isActive
                   ? "border-[#AA2022] ring-2 ring-[#F4CD6E]"
-                  : "border-[#ead9b5] opacity-80 hover:opacity-100"
+                  : "border-[#ead9b5] opacity-85 hover:opacity-100"
               }`}
             >
               <img
                 src={slide.src}
                 alt={slide.label}
-                width={110}
-                height={110}
-                loading={idx === 0 ? undefined : "lazy"}
-                className="w-full h-16 sm:h-[74px] object-cover"
+                width={82}
+                height={82}
+                draggable={false}
+                className="w-full aspect-square object-cover"
               />
               <span className="block px-1 py-0.5 text-[11px] font-bold text-[#2D2621] truncate text-center bg-[#FBF5E6]">
                 {slide.label}
@@ -138,7 +252,10 @@ export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryPro
         className="m-auto p-0 bg-transparent backdrop:bg-black/80 max-w-4xl w-[95vw] rounded-xl overflow-hidden"
         aria-label="Zoomed product preview"
       >
-        <div className="relative bg-[#FBF5E6] border border-[#C49634] p-2 sm:p-4 rounded-xl">
+        <div
+          ref={lightboxFrameRef}
+          className="relative bg-[#FBF5E6] border border-[#C49634] p-2 sm:p-4 rounded-xl touch-pan-y select-none"
+        >
           <button
             type="button"
             onClick={() => setZoomOpen(false)}
@@ -151,9 +268,10 @@ export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryPro
             <img
               src={activeSlide.src}
               alt={activeSlide.alt}
-              width={1082}
-              height={1400}
-              className="w-full max-h-[82vh] object-contain mx-auto rounded-lg bg-white"
+              width={1024}
+              height={1024}
+              draggable={false}
+              className="w-full max-h-[82vh] aspect-square object-contain mx-auto rounded-lg bg-white select-none"
             />
           )}
           <div className="flex items-center justify-between pt-3 px-2 text-sm text-[#2D2621]">
