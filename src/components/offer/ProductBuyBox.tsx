@@ -70,8 +70,11 @@ export function ProductBuyBox({
   const selectedTone = selectedChar?.tone ?? "light";
   const matchingChars = CHARACTERS.filter((c) => c.gender === selectedGender);
   const trimmedFrom = fromValue.trim();
-  const isLongName = displayName.length > 9;
-  const pageOneText = STORY_PAGE_ONE.text.split("{name}").join(displayName);
+  const formattedDisplayName = displayName
+    ? displayName.charAt(0).toUpperCase() + displayName.slice(1)
+    : displayName;
+  const isLongName = formattedDisplayName.length > 9;
+  const pageOneText = STORY_PAGE_ONE.text.split("{name}").join(formattedDisplayName);
   const ctaLabel = hasCustomName
     ? `Get ${displayName}'s Christmas Book — $17`
     : "Get Your Personalized Christmas Book — $17";
@@ -304,7 +307,7 @@ export function ProductBuyBox({
               <div className="xmas-cover xmas-cover-compact">
                 <img
                   src={selectedChar.cover}
-                  alt={`Live cover preview: The Night ${displayName} Saved Christmas`}
+                  alt={`Live cover preview: The Night ${formattedDisplayName} Saved Christmas`}
                   width={360}
                   height={480}
                   className="w-full h-full object-cover block"
@@ -314,47 +317,79 @@ export function ProductBuyBox({
                   <span
                     className={`block xmas-cover-nm ${isLongName ? "xmas-cover-nm-long" : ""}`}
                   >
-                    {displayName}
+                    {formattedDisplayName}
                   </span>
                   <span className="block xmas-cover-t2"> Saved Christmas</span>
-                </div>
-                <div className="absolute bottom-2 left-2 right-2 z-10 flex items-center gap-2 rounded-lg bg-[#0c1834]/80 border border-[#F4CD6E]/70 px-2 py-1 backdrop-blur-sm">
-                  <img
-                    src={selectedChar.thumb}
-                    alt={selectedChar.toneLabel}
-                    width={36}
-                    height={36}
-                    className="w-8 h-8 rounded-full aspect-square object-cover object-top border border-[#F4CD6E] shrink-0"
-                  />
-                  <span className="text-[10px] font-bold text-white leading-tight truncate">
-                    {selectedChar.toneLabel}
-                  </span>
                 </div>
               </div>
             </div>
           )}
 
           {selectedChar && previewTab === "dedication" && (
-            <div className="w-[180px] sm:w-[200px] mx-auto aspect-[3/4] rounded-xl bg-[#FBF5E6] border-2 border-[#C49634] p-3 shadow-md flex flex-col items-center justify-between text-center">
-              <div className="w-16 h-16 rounded-md overflow-hidden border-2 border-[#C49634] shrink-0">
-                <img
-                  src={selectedChar.thumb}
-                  alt={selectedChar.toneLabel}
-                  width={96}
-                  height={96}
-                  className="w-full h-full aspect-square object-cover object-top block"
-                />
-              </div>
-              <div>
-                <p className="text-[10px] text-[#5b5045] m-0">This book was made especially for</p>
-                <p className="font-heading text-xl text-[#AA2022] leading-tight mt-0.5 truncate max-w-[160px]">
-                  {displayName}
+            <div className="w-[210px] sm:w-[232px] mx-auto aspect-[3/4] rounded-r-xl rounded-l-md bg-gradient-to-b from-[#FFFDF7] via-[#FBF4E2] to-[#F6EBD2] border border-[#C49634]/80 p-1.5 shadow-[0_10px_26px_rgba(45,38,33,0.16),-3px_0_0_#D8C393]">
+              <div className="relative w-full h-full rounded-lg border border-[#C49634]/55 px-3 py-3.5 flex flex-col items-center justify-between text-center">
+                {/* Discreet corner Christmas stars */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1.5 left-2 text-[9px] leading-none text-[#C49634]/80"
+                >
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1.5 right-2 text-[9px] leading-none text-[#C49634]/80"
+                >
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1.5 left-2 text-[9px] leading-none text-[#C49634]/80"
+                >
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1.5 right-2 text-[9px] leading-none text-[#C49634]/80"
+                >
+                  ✦
+                </span>
+
+                {/* Circular gold-framed portrait */}
+                <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full overflow-hidden border-[2.5px] border-[#C49634] ring-2 ring-[#F4CD6E]/60 shadow-[0_4px_12px_rgba(120,85,20,0.22)] shrink-0 bg-[#FFFDF7]">
+                  <img
+                    src={selectedChar.thumb}
+                    alt={selectedChar.toneLabel}
+                    width={96}
+                    height={96}
+                    className="w-full h-full aspect-square object-cover object-top block"
+                  />
+                </div>
+
+                {/* Editorial typography block */}
+                <div className="w-full flex flex-col items-center">
+                  <p className="font-serif italic text-[11px] text-[#5b5045] tracking-wide m-0">
+                    This book was made especially for
+                  </p>
+                  <p className="font-heading text-2xl sm:text-[26px] text-[#AA2022] leading-tight mt-0.5 truncate max-w-[180px]">
+                    {formattedDisplayName}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#1C4D34]/80 mt-1">
+                    Christmas 2026
+                  </p>
+                </div>
+
+                {/* Ornamental gold separator */}
+                <div aria-hidden="true" className="flex items-center justify-center gap-2 w-full">
+                  <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#C49634]/80" />
+                  <span className="text-[10px] leading-none text-[#C49634]">✦</span>
+                  <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#C49634]/80" />
+                </div>
+
+                {/* Elegant italic dedication */}
+                <p className="font-serif italic text-xs sm:text-[13px] text-[#1C4D34] leading-snug break-words line-clamp-2 max-w-[185px]">
+                  {trimmedFrom.length > 0 ? trimmedFrom : "Love, Grandma & Grandpa"}
                 </p>
-                <p className="text-[10px] font-bold text-[#1C4D34]">Christmas 2026</p>
               </div>
-              <p className="font-script text-base text-[#1C4D34] leading-tight break-words line-clamp-2">
-                {trimmedFrom.length > 0 ? trimmedFrom : "Love, Grandma & Grandpa"}
-              </p>
             </div>
           )}
 
