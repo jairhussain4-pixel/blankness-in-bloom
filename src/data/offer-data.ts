@@ -144,6 +144,60 @@ export const GALLERY_SLIDES: ReadonlyArray<{
   },
 ];
 
+export interface StoryVideoItem {
+  id: string;
+  title: string;
+  caption: string;
+  src: string;
+  poster: string;
+}
+
+/* Placeholder review box — replace once verified customer orders arrive */
+export const HIGHLIGHT_REVIEW_PLACEHOLDER = {
+  quote:
+    "[Insert real customer review here — e.g., what their child or grandchild loved most about seeing their name in the story]",
+  author: "[Customer Name, State]",
+};
+
+/* Drop video-1..5 MP4s & poster JPGs into public/videos/ using these exact filenames */
+export const STORY_VIDEOS: ReadonlyArray<StoryVideoItem> = [
+  {
+    id: "video-1",
+    title: "Grandma gifting the personalized Christmas book",
+    caption: "Grandma's Gift",
+    src: "/videos/video-1-grandma-book.mp4",
+    poster: "/videos/video-1-poster.jpg",
+  },
+  {
+    id: "video-2",
+    title: "Child reaction seeing their name in the story",
+    caption: "Seeing Their Name",
+    src: "/videos/video-2-child-reaction.mp4",
+    poster: "/videos/video-2-poster.jpg",
+  },
+  {
+    id: "video-3",
+    title: "Full-color storybook page flip-through",
+    caption: "Inside the Book",
+    src: "/videos/video-3-flip-through.mp4",
+    poster: "/videos/video-3-poster.jpg",
+  },
+  {
+    id: "video-4",
+    title: "Matching black-and-white Christmas coloring pages",
+    caption: "Coloring Bonus",
+    src: "/videos/video-4-coloring-pages.mp4",
+    poster: "/videos/video-4-poster.jpg",
+  },
+  {
+    id: "video-5",
+    title: "Cozy Christmas Eve bedtime reading",
+    caption: "Bedtime Reading",
+    src: "/videos/video-5-bedtime-reading.mp4",
+    poster: "/videos/video-5-poster.jpg",
+  },
+];
+
 export const PRODUCT_FEATURES: ReadonlyArray<ProductFeature> = [
   { id: "download", label: "Instant Download" },
   { id: "print", label: "Print at Home or Read on Tablet" },

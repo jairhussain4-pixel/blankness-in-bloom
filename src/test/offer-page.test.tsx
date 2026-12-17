@@ -9,8 +9,10 @@ import { ProductGallery } from "@/components/offer/ProductGallery";
 import {
   CHARACTERS,
   GALLERY_SLIDES,
+  HIGHLIGHT_REVIEW_PLACEHOLDER,
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
+  STORY_VIDEOS,
   cleanChildName,
   loadBookState,
   sanitizeChildName,
@@ -82,9 +84,38 @@ function ClonedOfferHarness() {
   );
 }
 
+const noop = () => {};
+const playNoop = () => Promise.resolve();
+const matchMediaMock = () => ({
+  matches: true,
+  media: "",
+  onchange: null,
+  addListener: noop,
+  removeListener: noop,
+  addEventListener: noop,
+  removeEventListener: noop,
+  dispatchEvent: () => false,
+});
+
+function installDomPolyfills() {
+  if (typeof window.matchMedia !== "function") {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: matchMediaMock,
+    });
+  }
+  if (typeof HTMLMediaElement !== "undefined") {
+    HTMLMediaElement.prototype.load = noop;
+    HTMLMediaElement.prototype.pause = noop;
+    HTMLMediaElement.prototype.play = playNoop;
+  }
+}
+
 describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
   beforeEach(() => {
     installMemoryStorage();
+    installDomPolyfills();
   });
 
   it("has the 8 hero gallery slides and certificate files intact in public/", () => {
@@ -110,6 +141,13 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
 
     for (const char of CHARACTERS) {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
+    }
+
+    expect(STORY_VIDEOS).toHaveLength(5);
+    expect(STORY_VIDEOS[0]?.src).toBe("/videos/video-1-grandma-book.mp4");
+    expect(STORY_VIDEOS[4]?.src).toBe("/videos/video-5-bedtime-reading.mp4");
+    for (const video of STORY_VIDEOS) {
+      expect(fs.existsSync(path.join(publicDir, video.poster))).toBe(true);
     }
 
     expect(INCLUDED_CARDS.map((c) => c.badge)).toEqual([
@@ -202,5 +240,19 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       char: "girl-dark",
       from: "Love, Nana",
     });
+
+    // Beige highlight review card + 5 vertical 9:16 video cards
+    expect(screen.getByLabelText("5 out of 5 stars")).toBeInTheDocument();
+    expect(
+      screen.getByText((content) => content.includes(HIGHLIGHT_REVIEW_PLACEHOLDER.quote)),
+    ).toBeInTheDocument();
+    expect(screen.getByText("[Customer Name, State]")).toBeInTheDocument();
+
+    const videoButtons = screen.getAllByRole("button", { name: /^Play video:/i });
+    expect(videoButtons).toHaveLength(5);
+    if (videoButtons[0]) {
+      fireEvent.click(videoButtons[0]);
+      expect(screen.getByLabelText("Close video player")).toBeInTheDocument();
+    }
   });
 });
