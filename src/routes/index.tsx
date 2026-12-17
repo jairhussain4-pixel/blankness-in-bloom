@@ -57,12 +57,10 @@ function ChristmasOfferPage() {
 
   const handleNameChange = (name: string) => {
     updateBookState({ name });
-    setGalleryIndex(0);
   };
 
   const handleCharChange = (char: CharacterKey) => {
     updateBookState({ char });
-    setGalleryIndex(0);
   };
 
   const handleFromChange = (from: string) => {
@@ -114,8 +112,6 @@ function ChristmasOfferPage() {
               </div>
 
               <ProductGallery
-                displayName={displayName}
-                charKey={bookState.char}
                 activeIndex={galleryIndex}
                 onSelectIndex={setGalleryIndex}
               />

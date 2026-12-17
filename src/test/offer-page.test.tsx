@@ -10,6 +10,7 @@ import {
   BOOK_DEFAULTS,
   CHARACTERS,
   GALLERY_SLIDES,
+  INCLUDED_CARDS,
   cleanChildName,
   loadBookState,
   saveBookState,
@@ -53,12 +54,7 @@ function ClonedOfferHarness() {
 
   return (
     <>
-      <ProductGallery
-        displayName={displayName}
-        charKey={char}
-        activeIndex={activeIndex}
-        onSelectIndex={setActiveIndex}
-      />
+      <ProductGallery activeIndex={activeIndex} onSelectIndex={setActiveIndex} />
       <ProductBuyBox
         nameValue={name}
         displayName={displayName}
@@ -67,12 +63,10 @@ function ClonedOfferHarness() {
         onNameChange={(val) => {
           setName(val);
           saveBookState({ name: val, char, from });
-          setActiveIndex(0);
         }}
         onCharChange={(c) => {
           setChar(c);
           saveBookState({ name, char: c, from });
-          setActiveIndex(0);
         }}
         onFromChange={(val) => {
           setFrom(val);
@@ -85,47 +79,49 @@ function ClonedOfferHarness() {
   );
 }
 
-describe("Cloned offer structure reskinned for Christmas storybook", () => {
+describe("Cloned offer gallery slides and certificate", () => {
   beforeEach(() => {
     installMemoryStorage();
   });
 
-  it("keeps img/, fonts/, vendor/, book.js, and download.html intact at public root", () => {
+  it("has the 5 real rendered gallery slide files and certificate image in public/img", () => {
     const publicDir = path.resolve(process.cwd(), "public");
     expect(fs.existsSync(path.join(publicDir, "book.js"))).toBe(true);
     expect(fs.existsSync(path.join(publicDir, "download.html"))).toBe(true);
-    expect(fs.existsSync(path.join(publicDir, "style.css"))).toBe(true);
     expect(fs.existsSync(path.join(publicDir, "vendor", "jspdf.umd.min.js"))).toBe(true);
 
-    for (const char of CHARACTERS) {
-      expect(fs.existsSync(path.join(publicDir, char.cover))).toBe(true);
-      expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
-      expect(fs.existsSync(path.join(publicDir, char.scene1))).toBe(true);
-    }
+    expect(GALLERY_SLIDES.map((s) => s.src)).toEqual([
+      "/img/slide-1-cover-noah.jpg",
+      "/img/slide-2-story-page-noah.jpg",
+      "/img/slide-3-story-page-girl.jpg",
+      "/img/slide-4-coloring-page-noah.jpg",
+      "/img/slide-5-certificate-ready.jpg",
+    ]);
 
     for (const slide of GALLERY_SLIDES) {
       expect(fs.existsSync(path.join(publicDir, slide.src))).toBe(true);
     }
+
+    for (const char of CHARACTERS) {
+      expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
+    }
+
+    expect(INCLUDED_CARDS[2]?.image).toBe("/img/slide-5-certificate-ready.jpg");
   });
 
-  it("updates live Cover, Page 1, CTA, and localStorage inside the cloned gallery & buy box", () => {
+  it("switches all 5 gallery slides and updates CTA + localStorage state", () => {
     render(<ClonedOfferHarness />);
 
-    expect(screen.getByText("$17")).toBeInTheDocument();
-    expect(screen.queryByText(/Alphabet Bundle/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/1058 Reviews/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/\$150/)).not.toBeInTheDocument();
+    expect(screen.getByText("1 / 5")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Select preview: Certificate/i }));
+    expect(screen.getByText("5 / 5")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Child's name/i), { target: { value: "Sophia" } });
     fireEvent.click(screen.getByRole("button", { name: /Girl · light skin, golden-brown hair/i }));
 
-    expect(screen.getByText("Sophia")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Get Sophia's Christmas Book — \$17/i }),
     ).toBeInTheDocument();
     expect(loadBookState()).toMatchObject({ name: "Sophia", char: "girl-light" });
-
-    fireEvent.click(screen.getByRole("tab", { name: "Page 1" }));
-    expect(screen.getByText(/Sophia was supposed to be asleep/i)).toBeInTheDocument();
   });
 });

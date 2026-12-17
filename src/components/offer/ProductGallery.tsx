@@ -1,45 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
-import {
-  CHARACTERS,
-  GALLERY_SLIDES,
-  PAGE_1_DATA,
-  fillChildName,
-  type CharacterKey,
-} from "@/data/offer-data";
+import { GALLERY_SLIDES } from "@/data/offer-data";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 
 interface ProductGalleryProps {
-  displayName: string;
-  charKey: CharacterKey;
   activeIndex: number;
   onSelectIndex: (index: number) => void;
 }
 
-type LivePreviewTab = "cover" | "page1";
-
-export function ProductGallery({
-  displayName,
-  charKey,
-  activeIndex,
-  onSelectIndex,
-}: ProductGalleryProps) {
-  const [liveTab, setLiveTab] = useState<LivePreviewTab>("cover");
+export function ProductGallery({ activeIndex, onSelectIndex }: ProductGalleryProps) {
   const [zoomOpen, setZoomOpen] = useState(false);
   const dialogRef = useModalDialog(zoomOpen, () => setZoomOpen(false));
   const thumbStripRef = useRef<HTMLDivElement | null>(null);
 
-  const selectedChar = CHARACTERS.find((c) => c.key === charKey) ?? CHARACTERS[0];
-  const coverUrl = selectedChar ? selectedChar.cover : "/img/cover-boy-light.jpg";
-  const scene1Url = selectedChar ? selectedChar.scene1 : "/img/scene1-boy-light.jpg";
-
   const total = GALLERY_SLIDES.length;
   const activeSlide = GALLERY_SLIDES[activeIndex] ?? GALLERY_SLIDES[0];
-
-  const dynamicNameFontSize =
-    displayName.length > 9
-      ? `clamp(26px, ${Math.max(5, 9 - (displayName.length - 9) * 0.45)}cqw, 84px)`
-      : undefined;
 
   const goTo = (index: number) => {
     const wrapped = ((index % total) + total) % total;
@@ -57,102 +32,17 @@ export function ProductGallery({
 
   return (
     <div className="w-full">
-      {/* Cover / Page 1 Live Tab Switcher when viewing the Live Cover Slide */}
-      {activeIndex === 0 && (
-        <div className="flex gap-2 mb-3" role="tablist" aria-label="Live personalized preview tabs">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={liveTab === "cover"}
-            onClick={() => setLiveTab("cover")}
-            className={`flex-1 py-2 px-4 rounded-full border-2 font-bold text-sm transition-colors cursor-pointer ${
-              liveTab === "cover"
-                ? "bg-[#1C4D34] border-[#1C4D34] text-white"
-                : "bg-white border-[#1C4D34] text-[#1C4D34] hover:bg-[#1C4D34]/5"
-            }`}
-          >
-            Cover
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={liveTab === "page1"}
-            onClick={() => setLiveTab("page1")}
-            className={`flex-1 py-2 px-4 rounded-full border-2 font-bold text-sm transition-colors cursor-pointer ${
-              liveTab === "page1"
-                ? "bg-[#1C4D34] border-[#1C4D34] text-white"
-                : "bg-white border-[#1C4D34] text-[#1C4D34] hover:bg-[#1C4D34]/5"
-            }`}
-          >
-            Page 1
-          </button>
-        </div>
-      )}
-
       {/* Main Featured Product Frame */}
-      <div className="relative w-full rounded-lg overflow-hidden border border-[#C49634]/40 bg-white group">
-        {activeIndex === 0 ? (
-          liveTab === "cover" ? (
-            <div className="xmas-cover-wrap p-3 sm:p-5 bg-[#f3e9d2]/60">
-              <div
-                id="vCover"
-                className="xmas-cover max-w-[440px] mx-auto"
-                role="img"
-                aria-label={`Live personalized cover preview: The Night ${displayName} Saved Christmas`}
-              >
-                <img
-                  src={coverUrl}
-                  alt={`The Night ${displayName} Saved Christmas personalized cover`}
-                  width={900}
-                  height={1200}
-                  fetchPriority="high"
-                  className="absolute inset-0 w-full h-full object-cover block"
-                />
-                <div className="xmas-cover-title">
-                  <div className="xmas-cover-t1">The Night</div>
-                  <div
-                    id="cName"
-                    className="xmas-cover-nm"
-                    style={dynamicNameFontSize ? { fontSize: dynamicNameFontSize } : undefined}
-                  >
-                    {displayName}
-                  </div>
-                  <div className="xmas-cover-t2">Saved Christmas</div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div id="vPage" className="bg-[#FBF5E6]">
-              <img
-                id="pImg"
-                src={scene1Url}
-                alt={`Page 1 illustration for ${displayName}`}
-                width={1024}
-                height={768}
-                className="w-full aspect-[4/3] object-cover border-b-4 border-[#C49634]"
-              />
-              <div className="px-5 sm:px-7 py-5 text-center">
-                <h3 id="pTitle" className="font-heading text-2xl sm:text-[26px] text-[#AA2022] mb-2">
-                  {PAGE_1_DATA.title}
-                </h3>
-                <p id="pText" className="text-[15px] sm:text-[17px] leading-relaxed text-[#2D2621]">
-                  {fillChildName(PAGE_1_DATA.text, displayName)}
-                </p>
-              </div>
-            </div>
-          )
-        ) : (
-          activeSlide && (
-            <div className="aspect-square w-full bg-white flex items-center justify-center">
-              <img
-                src={activeSlide.src}
-                alt={activeSlide.alt}
-                width={1024}
-                height={1024}
-                className="w-full h-full object-contain bg-white"
-              />
-            </div>
-          )
+      <div className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#C49634]/40 bg-white group">
+        {activeSlide && (
+          <img
+            src={activeSlide.src}
+            alt={activeSlide.alt}
+            width={1082}
+            height={1400}
+            fetchPriority={activeIndex === 0 ? "high" : undefined}
+            className="w-full h-full object-contain bg-[#FBF5E6]"
+          />
         )}
 
         {/* Slide counter badge */}
@@ -212,7 +102,6 @@ export function ProductGallery({
       >
         {GALLERY_SLIDES.map((slide, idx) => {
           const isActive = idx === activeIndex;
-          const thumbSrc = idx === 0 ? coverUrl : slide.src;
           return (
             <button
               key={slide.id}
@@ -227,7 +116,7 @@ export function ProductGallery({
               }`}
             >
               <img
-                src={thumbSrc}
+                src={slide.src}
                 alt={slide.label}
                 width={110}
                 height={110}
@@ -260,10 +149,10 @@ export function ProductGallery({
           </button>
           {activeSlide && (
             <img
-              src={activeIndex === 0 ? coverUrl : activeSlide.src}
+              src={activeSlide.src}
               alt={activeSlide.alt}
-              width={1024}
-              height={1024}
+              width={1082}
+              height={1400}
               className="w-full max-h-[82vh] object-contain mx-auto rounded-lg bg-white"
             />
           )}

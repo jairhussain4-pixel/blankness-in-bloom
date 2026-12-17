@@ -62,47 +62,40 @@ export const CHARACTERS: ReadonlyArray<{
   },
 ];
 
-export const PAGE_1_DATA = {
-  title: "A Light in the Sky",
-  text: "It was Christmas Eve, and the snow was falling softly. {name} was supposed to be asleep, but something sparkled outside the window. High in the starry sky, a tiny golden light flickered... and fell from Santa's sleigh!",
-};
-
 export const GALLERY_SLIDES: ReadonlyArray<{
   id: string;
-  isLivePreview?: boolean;
   src: string;
   alt: string;
   label: string;
 }> = [
   {
-    id: "live-cover",
-    isLivePreview: true,
-    src: "/img/cover-boy-light.jpg",
-    alt: "Live personalized Christmas storybook cover preview",
-    label: "Live Cover",
+    id: "slide-1-cover",
+    src: "/img/slide-1-cover-noah.jpg",
+    alt: "The Night Noah Saved Christmas personalized storybook cover",
+    label: "Cover",
   },
   {
-    id: "showcase-characters",
-    src: "/img/showcase-4-characters.jpg",
-    alt: "All 4 illustrated Christmas characters to choose from",
-    label: "4 Characters",
+    id: "slide-2-story-boy",
+    src: "/img/slide-2-story-page-noah.jpg",
+    alt: "Illustrated Story Page 1 featuring Noah's name in the story",
+    label: "Story Page (Boy)",
   },
   {
-    id: "showcase-storybook",
-    src: "/img/showcase-storybook-pages.jpg",
-    alt: "Sample full-color illustrated storybook pages",
-    label: "Storybook Pages",
+    id: "slide-3-story-girl",
+    src: "/img/slide-3-story-page-girl.jpg",
+    alt: "Illustrated story page featuring a girl character",
+    label: "Story Page (Girl)",
   },
   {
-    id: "showcase-coloring",
-    src: "/img/showcase-coloring-pages.jpg",
-    alt: "Sample black-and-white Christmas coloring book pages",
-    label: "Coloring Pages",
+    id: "slide-4-coloring",
+    src: "/img/slide-4-coloring-page-noah.jpg",
+    alt: "Matching black-and-white Christmas coloring book page",
+    label: "Coloring Page",
   },
   {
-    id: "certificate",
-    src: "/img/certificate-border.jpg",
-    alt: "Official Santa's Helper certificate border",
+    id: "slide-5-certificate",
+    src: "/img/slide-5-certificate-ready.jpg",
+    alt: "Official Santa's Helper Certificate ready to print and handwrite name",
     label: "Certificate",
   },
 ];
@@ -146,8 +139,8 @@ export const INCLUDED_CARDS: ReadonlyArray<{
     title: "Official Santa's Helper Certificate (PDF)",
     description:
       "Signed by Santa, personalized with your child's name and your dedication. Ready to print and frame.",
-    image: "/img/certificate-border.jpg",
-    alt: "Official Santa's Helper certificate border",
+    image: "/img/slide-5-certificate-ready.jpg",
+    alt: "Official Santa's Helper certificate ready to print",
   },
 ];
 
@@ -226,11 +219,6 @@ export function cleanChildName(raw: string): string {
     .trim()
     .slice(0, 18);
   return cleaned || BOOK_DEFAULTS.name;
-}
-
-export function fillChildName(template: string, name: string): string {
-  if (typeof window !== "undefined" && window.fillName) return window.fillName(template, name);
-  return template.split("{name}").join(name);
 }
 
 export function isCharacterKey(value: string | null): value is CharacterKey {

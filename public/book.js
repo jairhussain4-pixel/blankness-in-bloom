@@ -158,27 +158,10 @@ function col(doc, c, kind) {
     return doc;
   }
 
-  async function certificate(st) {
-    const name = cleanName(st.name), from = cleanFrom(st.from);
-    const doc = await newDoc();
-    creamPage(doc); col(doc, [241, 228, 200], "fill"); doc.rect(0, 0, W, H, "F");
-    doc.addImage(await img("certificate-border.jpg"), "JPEG", 9, 0, 594, 792);
-    col(doc, C.red, "text"); doc.setFont("Andika", "bold"); doc.setFontSize(15); doc.setCharSpace(3); center(doc, "OFFICIAL", 168); doc.setCharSpace(0);
-    doc.setFont("Berk", "normal"); doc.setFontSize(44); center(doc, "Santa's Helper", 222);
-    col(doc, C.green, "text"); doc.setFontSize(32); center(doc, "Certificate", 266);
-    doc.setFont("Andika", "normal"); doc.setFontSize(16); col(doc, C.ink, "text"); center(doc, "This certifies that", 326);
-    fit(doc, name, "Vibes", "normal", 360, 64, 34); col(doc, [140, 96, 20], "text"); center(doc, name, 392);
-    col(doc, C.gold, "draw"); doc.setLineWidth(1); doc.line(170, 408, W - 170, 408);
-    doc.setFont("Andika", "normal"); col(doc, C.ink, "text");
-    paragraph(doc, "helped save Christmas on Christmas Eve " + BOOK.year + " by lighting the Christmas Lantern with a kind and brave heart, and is hereby named an Official Santa's Helper.", W / 2, 442, 340, 14.5, 22);
-    // signatures
-    const y = 566; col(doc, C.ink, "draw"); doc.setLineWidth(0.8);
-    doc.line(150, y, 290, y); doc.line(322, y, 462, y);
-    doc.setFont("Vibes", "normal"); col(doc, C.red, "text"); doc.setFontSize(30); doc.text("Santa Claus", 220, y - 8, { align: "center" });
-    if (from) { fit(doc, from, "Vibes", "normal", 150, 24, 12); col(doc, C.green, "text"); doc.text(from, 392, y - 8, { align: "center" }); }
-    doc.setFont("Andika", "normal"); doc.setFontSize(10.5); col(doc, C.grey, "text");
-    doc.text("Santa Claus, North Pole", 220, y + 16, { align: "center" }); doc.text("Proudly given by", 392, y + 16, { align: "center" });
-    doc.setFontSize(12); col(doc, C.ink, "text"); center(doc, "December 24, " + BOOK.year, 622);
+  async function certificate() {
+    const doc = new window.jspdf.jsPDF({ unit: "pt", format: "letter", orientation: "portrait", compress: true });
+    col(doc, [241, 228, 200], "fill"); doc.rect(0, 0, W, H, "F");
+    doc.addImage(await img("slide-5-certificate-ready.jpg"), "JPEG", 9, 0, 594, 792);
     return doc;
   }
 
