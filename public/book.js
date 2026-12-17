@@ -158,6 +158,11 @@ function col(doc, c, kind) {
     if (v) return v.pdfChar;
     return (st && BOOK.chars[st.char]) ? st.char : BOOK.defaults.char;
   }
+  function resolveVariantKey(st) {
+    const v = window.findVariant(st && st.variant);
+    if (v) return v.key;
+    return window.variantForPdfChar(resolvePdfChar(st)).key;
+  }
   function resolveThumbFile(st) {
     const v = window.findVariant(st && st.variant);
     if (v && v.thumb) return v.thumb;
@@ -167,10 +172,10 @@ function col(doc, c, kind) {
   async function storybook(st) {
     const name = sanitizeName(st.name);
     if (!name) throw new Error("Child's name is required.");
-    const from = cleanFrom(st.from), ch = resolvePdfChar(st), thumbFile = resolveThumbFile(st);
+    const from = cleanFrom(st.from), ch = resolvePdfChar(st), variantKey = resolveVariantKey(st), thumbFile = resolveThumbFile(st);
     const doc = await newDoc();
     // 1. Cover
-    doc.addImage(await img("cover-" + ch + ".jpg"), "JPEG", 0, -12, W, 816);
+    doc.addImage(await img("cover-" + variantKey + ".jpg"), "JPEG", 0, -12, W, 816);
     col(doc, C.navy, "fill"); for (let g = 0; g < 24; g++) { doc.setGState(new doc.GState({ opacity: 0.42 * (1 - g / 24) })); doc.rect(0, g * 13, W, 13, "F"); } doc.setGState(new doc.GState({ opacity: 1 }));
     doc.setFont("Berk", "normal"); doc.setFontSize(40); shadowText(doc, "The Night", 92, [255, 255, 255]);
     fit(doc, name, "Berk", "normal", 490, 84, 24); shadowText(doc, name, 178, C.light);
@@ -189,7 +194,8 @@ function col(doc, c, kind) {
     for (let i = 0; i < BOOK.pages.length; i++) {
       const p = BOOK.pages[i];
       doc.addPage(); creamPage(doc);
-      doc.addImage(await img("scene" + (i + 1) + "-" + ch + ".jpg"), "JPEG", 0, 0, W, 459);
+      const sceneFile = i === 0 ? "scene1-" + variantKey + ".jpg" : "scene" + (i + 1) + "-" + ch + ".jpg";
+      doc.addImage(await img(sceneFile), "JPEG", 0, 0, W, 459);
       col(doc, C.gold, "fill"); doc.rect(0, 459, W, 4, "F");
       doc.setFont("Berk", "normal"); doc.setFontSize(24); col(doc, C.red, "text"); center(doc, p.title, 506);
       doc.setFont("Andika", "normal"); col(doc, C.ink, "text");

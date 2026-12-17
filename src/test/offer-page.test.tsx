@@ -189,7 +189,11 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       "/img/menina-individual-03.png",
     ]);
     for (const char of CHARACTERS) {
+      expect(char.cover).toBe(`/img/cover-${char.key}.jpg`);
+      expect(char.scene1).toBe(`/img/scene1-${char.key}.jpg`);
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
+      expect(fs.existsSync(path.join(publicDir, char.cover))).toBe(true);
+      expect(fs.existsSync(path.join(publicDir, char.scene1))).toBe(true);
     }
     for (const portrait of GABI_INDIVIDUAL_PORTRAITS) {
       expect(fs.existsSync(path.join(publicDir, portrait.src))).toBe(true);
@@ -298,7 +302,7 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
 
     expect(
       screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
-    ).toHaveAttribute("src", "/img/cover-girl-dark.jpg");
+    ).toHaveAttribute("src", "/img/cover-girl-4.jpg");
     expect(screen.getByText("Love, Nana")).toBeInTheDocument();
     const sopCtaLink = screen.getByRole("link", {
       name: /Get Sophia's Christmas Book — \$17/i,
@@ -320,8 +324,16 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Dedication" }));
     expect(screen.getByText("This book was made especially for")).toBeInTheDocument();
     expect(screen.getAllByText("Love, Nana").length).toBeGreaterThanOrEqual(2);
+    const dedicationPortraits = screen.getAllByAltText("Deep Brown · Braids");
+    expect(dedicationPortraits.length).toBeGreaterThanOrEqual(2);
+    for (const imgEl of dedicationPortraits) {
+      expect(imgEl).toHaveAttribute("src", "/img/menina-opcao-04.png");
+    }
     fireEvent.click(screen.getByRole("tab", { name: "Story Page 1" }));
     expect(screen.getByText(/Sophia was supposed to be asleep/i)).toBeInTheDocument();
+    expect(
+      screen.getByAltText("Sophia looking out the snowy Christmas Eve window"),
+    ).toHaveAttribute("src", "/img/scene1-girl-4.jpg");
 
     expect(loadBookState()).toMatchObject({
       name: "Sophia",
@@ -453,6 +465,9 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(downloadHtml).toContain("charsGirl");
     expect(bookJs).toContain('name: ""');
     expect(bookJs).toContain("BOOK.variants");
+    expect(bookJs).toContain("resolveVariantKey");
+    expect(bookJs).toContain('"cover-" + variantKey + ".jpg"');
+    expect(bookJs).toContain('"scene1-" + variantKey + ".jpg"');
     expect(bookJs).toContain("slide-5-certificate-ready.jpg");
   });
 });
