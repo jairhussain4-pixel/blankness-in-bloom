@@ -1,9 +1,11 @@
 /*
- * Tailwind v4 entry + Christmas Storybook offer theme
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 @font-face {
   font-family: "Berkshire Swash";
@@ -38,7 +40,7 @@
 }
 
 @theme inline {
-  --font-sans: "Andika", system-ui, -apple-system, sans-serif;
+  --font-sans: "Andika", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: "Berkshire Swash", Georgia, serif;
   --font-script: "Great Vibes", Georgia, cursive;
   --radius-sm: calc(var(--radius) - 4px);
@@ -49,6 +51,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -57,17 +61,21 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --background: #fbf5e6;
   --foreground: #2d2621;
   --card: #ffffff;
   --card-foreground: #2d2621;
+  --popover: #ffffff;
+  --popover-foreground: #2d2621;
   --primary: #aa2022;
   --primary-foreground: #ffffff;
   --secondary: #1c4d34;
@@ -76,6 +84,8 @@
   --muted-foreground: #5b5045;
   --accent: #f4cd6e;
   --accent-foreground: #2d2621;
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
   --border: #ead9b5;
   --input: #e0cfa8;
   --ring: #c49634;
@@ -85,7 +95,7 @@
   html,
   body {
     scroll-behavior: smooth;
-    font-family: "Andika", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
     background-color: #fbf5e6;
     color: #2d2621;
   }
@@ -96,11 +106,11 @@
 }
 
 .font-heading {
-  font-family: "Berkshire Swash", Georgia, serif;
+  font-family: var(--font-heading);
 }
 
 .font-script {
-  font-family: "Great Vibes", Georgia, cursive;
+  font-family: var(--font-script);
 }
 
 .xmas-cover-wrap {
@@ -116,9 +126,6 @@
     -6px 0 0 #8a1b1d,
     0 14px 30px rgba(0, 0, 0, 0.22);
   background-color: #0c1834;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
 }
 
 .xmas-cover::before {
@@ -159,31 +166,50 @@
   font-size: clamp(22px, 4.6cqw, 44px);
 }
 
-.xmas-cta {
-  background-color: #aa2022;
-  color: #ffffff;
-  box-shadow: 0 5px 0 #7a1517;
-  transition:
-    background-color 0.15s ease,
-    transform 0.1s ease,
-    box-shadow 0.1s ease;
+@keyframes offer-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-100% - 2rem));
+  }
 }
 
-.xmas-cta:hover {
-  background-color: #93191b;
+.offer-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2rem;
+  min-width: 100%;
+  animation: offer-marquee-scroll 22s linear infinite;
 }
 
-.xmas-cta:active {
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 #7a1517;
+.offer-marquee:hover .offer-marquee-track {
+  animation-play-state: paused;
 }
 
-.xmas-accordion summary {
+@media (prefers-reduced-motion: reduce) {
+  .offer-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.offer-accordion summary {
   list-style: none;
   cursor: pointer;
 }
 
-.xmas-accordion summary::-webkit-details-marker,
-.xmas-accordion summary::marker {
+.offer-accordion summary::-webkit-details-marker,
+.offer-accordion summary::marker {
+  display: none;
+}
+
+.offer-scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.offer-scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

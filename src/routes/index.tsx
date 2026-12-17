@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { HeroLivePreview } from "@/components/christmas/HeroLivePreview";
-import { HeroPersonalizer } from "@/components/christmas/HeroPersonalizer";
-import { OfferHeader } from "@/components/christmas/OfferHeader";
-import { OfferSections } from "@/components/christmas/OfferSections";
-import { StickyMobileCta } from "@/components/christmas/StickyMobileCta";
+import { OfferFooter } from "@/components/offer/OfferFooter";
+import { OfferHeader } from "@/components/offer/OfferHeader";
+import { OfferMarquee } from "@/components/offer/OfferMarquee";
+import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonialsFaqReviews";
+import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
+import { ProductGallery } from "@/components/offer/ProductGallery";
 import {
   BOOK_DEFAULTS,
+  WHOP_CHECKOUT_URL,
   cleanChildName,
   loadBookState,
   saveBookState,
   type BookState,
   type CharacterKey,
-} from "@/data/christmas-offer";
+} from "@/data/offer-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,13 +23,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Put your child or grandchild inside their own personalized Christmas storybook PDF bundle. Ready to print in 2 minutes for $17.",
+          "Put Your Child or Grandchild Inside Their Own Christmas Story — Ready to Print in 2 Minutes. Personalized Storybook + Coloring Book + Santa's Helper Certificate ($17).",
       },
       { property: "og:title", content: "The Night Your Child Saved Christmas" },
       {
         property: "og:description",
         content:
-          "Personalized Christmas storybook, matching coloring book, and Santa's Helper certificate PDF bundle — ready in 2 minutes.",
+          "Instant PDF download: personalized Christmas storybook, matching coloring book, and Santa's Helper certificate for $17.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -37,15 +39,15 @@ export const Route = createFileRoute("/")({
 
 function ChristmasOfferPage() {
   const [bookState, setBookState] = useState<BookState>(BOOK_DEFAULTS);
+  const [galleryIndex, setGalleryIndex] = useState(0);
 
   useEffect(() => {
-    const loaded = loadBookState();
-    setBookState(loaded);
+    setBookState(loadBookState());
   }, []);
 
   const displayName = cleanChildName(bookState.name);
 
-  const updateState = (patch: Partial<BookState>) => {
+  const updateBookState = (patch: Partial<BookState>) => {
     setBookState((prev) => {
       const next = { ...prev, ...patch };
       saveBookState(next);
@@ -53,25 +55,74 @@ function ChristmasOfferPage() {
     });
   };
 
-  const handleNameChange = (name: string) => updateState({ name });
-  const handleCharChange = (char: CharacterKey) => updateState({ char });
-  const handleFromChange = (from: string) => updateState({ from });
+  const handleNameChange = (name: string) => {
+    updateBookState({ name });
+    setGalleryIndex(0);
+  };
+
+  const handleCharChange = (char: CharacterKey) => {
+    updateBookState({ char });
+    setGalleryIndex(0);
+  };
+
+  const handleFromChange = (from: string) => {
+    updateBookState({ from });
+  };
 
   const handlePersist = () => {
     saveBookState(bookState);
+  };
+
+  const hasEnteredName = bookState.name.trim().length > 0;
+
+  const handleStickyMobileClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!hasEnteredName) {
+      e.preventDefault();
+      const el = document.getElementById("personalizer");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const input = document.getElementById("name");
+      if (input instanceof HTMLInputElement) {
+        input.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    handlePersist();
+    if (WHOP_CHECKOUT_URL.startsWith("http")) {
+      e.preventDefault();
+      window.location.href = WHOP_CHECKOUT_URL;
+    }
   };
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#FBF5E6] text-[#2D2621]">
       <OfferHeader displayName={displayName} />
 
-      <main className="flex-1">
-        {/* 2. Hero: 2-Column Product Layout */}
-        <section className="max-w-[1140px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1fr] gap-7 lg:gap-10 items-start">
-            <HeroLivePreview displayName={displayName} charKey={bookState.char} />
+      <main id="MainContent" className="flex-1">
+        {/* Top Marquee */}
+        <OfferMarquee compact />
 
-            <HeroPersonalizer
+        {/* 2-Column Product Hero Section (exact cloned grid & spacing) */}
+        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 items-start">
+            {/* Left Column: Mobile Header + Live Cover/Gallery */}
+            <div>
+              <div className="md:hidden mb-3">
+                <h1 className="font-heading text-[24px] font-normal leading-snug text-[#1C4D34]">
+                  The Night {displayName} Saved Christmas — Personalized Christmas Storybook
+                </h1>
+              </div>
+
+              <ProductGallery
+                displayName={displayName}
+                charKey={bookState.char}
+                activeIndex={galleryIndex}
+                onSelectIndex={setGalleryIndex}
+              />
+            </div>
+
+            {/* Right Column: Buy Box + 3-Step Personalizer + CTA + Accordions */}
+            <ProductBuyBox
               nameValue={bookState.name}
               displayName={displayName}
               charKey={bookState.char}
@@ -84,14 +135,25 @@ function ChristmasOfferPage() {
           </div>
         </section>
 
-        <OfferSections />
+        {/* Bottom Marquee */}
+        <OfferMarquee />
+
+        {/* What's Included, Peek Inside, Steps, Why Families Love, Guarantee & FAQ */}
+        <OfferTestimonialsFaqReviews />
       </main>
 
-      <StickyMobileCta
-        rawName={bookState.name}
-        displayName={displayName}
-        onSaveState={handlePersist}
-      />
+      <OfferFooter />
+
+      {/* Sticky Mobile CTA Bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF5E6]/95 backdrop-blur-sm border-t border-[#C49634]/40 px-4 py-2.5 shadow-[0_-6px_20px_rgba(45,38,33,0.12)]">
+        <a
+          href={hasEnteredName ? WHOP_CHECKOUT_URL : "#personalizer"}
+          onClick={handleStickyMobileClick}
+          className="block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base py-3 px-4 shadow-[0_4px_0_#7A1517] no-underline"
+        >
+          Get {displayName}&apos;s Book — $17
+        </a>
+      </div>
     </div>
   );
 }

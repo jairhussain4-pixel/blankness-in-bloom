@@ -9,16 +9,14 @@ export interface BookState {
   from: string;
 }
 
-export interface BookPageData {
-  title: string;
-  text: string;
+export interface ProductFeature {
+  id: string;
+  label: string;
 }
 
-export interface GalleryShowcaseItem {
-  id: string;
-  src: string;
-  label: string;
-  caption: string;
+export interface FaqItem {
+  question: string;
+  answer: string;
 }
 
 export const BOOK_DEFAULTS: BookState = {
@@ -64,51 +62,64 @@ export const CHARACTERS: ReadonlyArray<{
   },
 ];
 
-export const PAGE_1_DATA: BookPageData = {
+export const PAGE_1_DATA = {
   title: "A Light in the Sky",
   text: "It was Christmas Eve, and the snow was falling softly. {name} was supposed to be asleep, but something sparkled outside the window. High in the starry sky, a tiny golden light flickered... and fell from Santa's sleigh!",
 };
 
-export const GALLERY_SHOWCASE_ITEMS: ReadonlyArray<GalleryShowcaseItem> = [
+export const GALLERY_SLIDES: ReadonlyArray<{
+  id: string;
+  isLivePreview?: boolean;
+  src: string;
+  alt: string;
+  label: string;
+}> = [
   {
-    id: "characters",
+    id: "live-cover",
+    isLivePreview: true,
+    src: "/img/cover-boy-light.jpg",
+    alt: "Live personalized Christmas storybook cover preview",
+    label: "Live Cover",
+  },
+  {
+    id: "showcase-characters",
     src: "/img/showcase-4-characters.jpg",
+    alt: "All 4 illustrated Christmas characters to choose from",
     label: "4 Characters",
-    caption: "Choose from 4 illustrated characters to match your child",
   },
   {
-    id: "storybook",
+    id: "showcase-storybook",
     src: "/img/showcase-storybook-pages.jpg",
+    alt: "Sample full-color illustrated storybook pages",
     label: "Storybook Pages",
-    caption: "9 full-color illustrated storybook pages with their name on every page",
   },
   {
-    id: "coloring",
+    id: "showcase-coloring",
     src: "/img/showcase-coloring-pages.jpg",
+    alt: "Sample black-and-white Christmas coloring book pages",
     label: "Coloring Pages",
-    caption: "Matching black-and-white coloring book of the complete story",
   },
   {
     id: "certificate",
     src: "/img/certificate-border.jpg",
+    alt: "Official Santa's Helper certificate border",
     label: "Certificate",
-    caption: "Official Santa's Helper certificate ready to print and frame",
   },
 ];
 
-export const BENEFIT_BULLETS: ReadonlyArray<string> = [
-  "Your child is the hero of a magical Christmas Eve adventure, with their name on every page.",
-  "Includes a matching coloring book of the same story, plus an official Santa's Helper certificate.",
-  "Instant PDF download: print at home tonight or read it on a tablet. No shipping, no waiting.",
-];
-
-export const FEATURE_PILLS: ReadonlyArray<{ id: string; label: string }> = [
+export const PRODUCT_FEATURES: ReadonlyArray<ProductFeature> = [
   { id: "download", label: "Instant Download" },
   { id: "print", label: "Print at Home or Read on Tablet" },
   { id: "name", label: "Their Name on Every Page" },
   { id: "chars", label: "4 Characters to Choose From" },
   { id: "shipping", label: "No Shipping Wait" },
   { id: "guarantee", label: "15-Day Guarantee" },
+];
+
+export const BENEFIT_BULLETS: ReadonlyArray<string> = [
+  "Your child is the hero of a magical Christmas Eve adventure, with their name on every page.",
+  "Includes a matching coloring book of the same story, plus an official Santa's Helper certificate.",
+  "Instant PDF download: print at home tonight or read it on a tablet. No shipping, no waiting.",
 ];
 
 export const INCLUDED_CARDS: ReadonlyArray<{
@@ -129,14 +140,14 @@ export const INCLUDED_CARDS: ReadonlyArray<{
     description:
       'The same story in 6 crisp black-and-white coloring pages, plus a personalized cover and a "Draw Yourself with Santa!" page.',
     image: "/img/color1-boy-light.jpg",
-    alt: "Black-and-white Christmas coloring book page",
+    alt: "Matching black-and-white Christmas coloring book page",
   },
   {
     title: "Official Santa's Helper Certificate (PDF)",
     description:
       "Signed by Santa, personalized with your child's name and your dedication. Ready to print and frame.",
     image: "/img/certificate-border.jpg",
-    alt: "Official Santa's Helper certificate with holly and gold wax seal border",
+    alt: "Official Santa's Helper certificate border",
   },
 ];
 
@@ -170,7 +181,7 @@ export const FAMILY_LOVE_POINTS: ReadonlyArray<string> = [
   "Grandparents far away can send it tonight and read it together on a video call.",
 ];
 
-export const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
+export const FAQ_ITEMS: ReadonlyArray<FaqItem> = [
   {
     question: "How do I get my book after I pay?",
     answer:
@@ -215,11 +226,6 @@ export function cleanChildName(raw: string): string {
     .trim()
     .slice(0, 18);
   return cleaned || BOOK_DEFAULTS.name;
-}
-
-export function cleanDedicationFrom(raw: string): string {
-  if (typeof window !== "undefined" && window.cleanFrom) return window.cleanFrom(raw);
-  return raw.replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
 export function fillChildName(template: string, name: string): string {
