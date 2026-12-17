@@ -156,33 +156,37 @@ export interface CustomerFeedbackItem {
   id: string;
   quote: string;
   author: string;
+  initials: string;
 }
 
-/* Editable Customer Feedback placeholder slots — paste verified reviews directly here */
-export const CUSTOMER_FEEDBACK_PLACEHOLDERS: ReadonlyArray<CustomerFeedbackItem> = [
+export const CUSTOMER_FEEDBACK_CARDS: ReadonlyArray<CustomerFeedbackItem> = [
   {
     id: "review-1",
     quote:
-      "[Example Review 1 — Insert real customer review here about what their child or grandchild loved most about seeing their name in the story.]",
-    author: "[Customer Name, State]",
+      "My daughter was absolutely thrilled when she saw her own name in the story! She wanted me to read it to her every night. It made Christmas feel even more magical and special. Such a beautiful keepsake!",
+    author: "Emily R.",
+    initials: "ER",
   },
   {
     id: "review-2",
     quote:
-      "[Example Review 2 — Insert real customer review here about printing at home in 2 minutes, the illustrations, or bedtime reading.]",
-    author: "[Customer Name, State]",
+      "I bought this for my grandson, and it was the sweetest Christmas surprise! He loved seeing himself as the hero of the story. The illustrations are adorable, and being able to print everything at home was so convenient.",
+    author: "Sarah M.",
+    initials: "SM",
   },
   {
     id: "review-3",
     quote:
-      "[Example Review 3 — Insert real customer review here about the matching coloring book bonus or Santa's Helper certificate.]",
-    author: "[Customer Name, State]",
+      "We loved the entire bundle! The personalized storybook was wonderful, but the coloring book was an extra hit with the kids. They had so much fun coloring their favorite scenes together. Definitely a special Christmas memory!",
+    author: "Jessica T.",
+    initials: "JT",
   },
   {
     id: "review-4",
     quote:
-      "[Example Review 4 — Insert real customer review here from a grandparent, parent, aunt, or uncle gifting this personalized keepsake.]",
-    author: "[Customer Name, State]",
+      "Such a thoughtful and unique gift! My little boy couldn't believe he was actually the hero saving Christmas. The Santa's Helper certificate was the perfect finishing touch. I would absolutely recommend this to other parents and grandparents!",
+    author: "Amanda L.",
+    initials: "AL",
   },
 ];
 

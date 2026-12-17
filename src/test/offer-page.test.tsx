@@ -11,7 +11,7 @@ import { ProductGallery } from "@/components/offer/ProductGallery";
 import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
 import {
   CHARACTERS,
-  CUSTOMER_FEEDBACK_PLACEHOLDERS,
+  CUSTOMER_FEEDBACK_CARDS,
   GALLERY_SLIDES,
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
@@ -255,13 +255,16 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     // Header brand + 4 beige Customer Feedback cards + 5 vertical 9:16 video cards
     expect(screen.getByLabelText("Storybook Christmas home")).toBeInTheDocument();
     expect(screen.getAllByLabelText("5 out of 5 stars")).toHaveLength(4);
-    expect(CUSTOMER_FEEDBACK_PLACEHOLDERS).toHaveLength(4);
-    for (const review of CUSTOMER_FEEDBACK_PLACEHOLDERS) {
+    expect(CUSTOMER_FEEDBACK_CARDS).toHaveLength(4);
+    for (const review of CUSTOMER_FEEDBACK_CARDS) {
       expect(
         screen.getByText((content) => content.includes(review.quote)),
       ).toBeInTheDocument();
+      expect(screen.getByText(review.author)).toBeInTheDocument();
+      expect(screen.getByText(review.initials)).toBeInTheDocument();
     }
-    expect(screen.getAllByText("[Customer Name, State]")).toHaveLength(4);
+    expect(screen.queryByText(/\[Customer Name/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\[Example Review/i)).not.toBeInTheDocument();
 
     // Exact top-to-bottom DOM order: gallery -> videos -> feedback -> personalizer
     const videosSection = document.getElementById("story-videos");
