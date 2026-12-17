@@ -86,11 +86,12 @@ export function ProductBuyBox({
         ))}
       </div>
 
-      {/* Single Clean Price */}
-      <div className="pt-2 flex items-baseline gap-3">
-        <span className="font-heading text-3xl sm:text-[34px] text-[#AA2022]">$17</span>
-        <span className="text-sm font-bold text-[#1C4D34]">
-          Instant Digital PDF Bundle (Storybook + Coloring Book + Certificate)
+      {/* Price Display above CTA */}
+      <div className="pt-2 flex flex-wrap items-baseline gap-2.5">
+        <s className="text-xl sm:text-2xl text-[#6d6258] font-normal">$47</s>
+        <span className="font-heading text-3xl sm:text-[36px] text-[#AA2022]">$17</span>
+        <span className="text-sm sm:text-base font-bold text-[#1C4D34]">
+          — Includes 2 Free Bonuses
         </span>
       </div>
 
@@ -243,6 +244,13 @@ export function ProductBuyBox({
                     className="w-14 h-14 rounded-md object-cover border border-[#ead9b5] shrink-0"
                   />
                   <div>
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide text-white mb-1 ${
+                        card.isMain ? "bg-[#AA2022]" : "bg-[#1C4D34]"
+                      }`}
+                    >
+                      {card.badge}
+                    </span>
                     <strong className="text-[#1C4D34] block">{card.title}</strong>
                     <span className="text-sm text-[#2D2621]">{card.description}</span>
                   </div>

@@ -79,23 +79,21 @@ function ClonedOfferHarness() {
   );
 }
 
-describe("Cloned offer gallery slides and certificate", () => {
+describe("Cloned offer 3-slide hero gallery and bonus framing", () => {
   beforeEach(() => {
     installMemoryStorage();
   });
 
-  it("has the 5 real rendered gallery slide files and certificate image in public/img", () => {
+  it("has the 3 hero gallery slides and certificate files intact in public/", () => {
     const publicDir = path.resolve(process.cwd(), "public");
     expect(fs.existsSync(path.join(publicDir, "book.js"))).toBe(true);
     expect(fs.existsSync(path.join(publicDir, "download.html"))).toBe(true);
     expect(fs.existsSync(path.join(publicDir, "vendor", "jspdf.umd.min.js"))).toBe(true);
 
     expect(GALLERY_SLIDES.map((s) => s.src)).toEqual([
-      "/img/slide-1-cover-noah.jpg",
-      "/img/slide-2-story-page-noah.jpg",
-      "/img/slide-3-story-page-girl.jpg",
-      "/img/slide-4-coloring-page-noah.jpg",
-      "/img/slide-5-certificate-ready.jpg",
+      "/img/hero-slide-1-bundle-main.jpg",
+      "/img/hero-slide-2-whats-inside.jpg",
+      "/img/hero-slide-3-4-characters.jpg",
     ]);
 
     for (const slide of GALLERY_SLIDES) {
@@ -106,15 +104,24 @@ describe("Cloned offer gallery slides and certificate", () => {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
     }
 
+    expect(INCLUDED_CARDS.map((c) => c.badge)).toEqual([
+      "MAIN PRODUCT",
+      "FREE BONUS #1",
+      "FREE BONUS #2",
+    ]);
     expect(INCLUDED_CARDS[2]?.image).toBe("/img/slide-5-certificate-ready.jpg");
   });
 
-  it("switches all 5 gallery slides and updates CTA + localStorage state", () => {
+  it("renders 3 gallery slides, $47 -> $17 + 2 Free Bonuses framing, and updates CTA + localStorage", () => {
     render(<ClonedOfferHarness />);
 
-    expect(screen.getByText("1 / 5")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Select preview: Certificate/i }));
-    expect(screen.getByText("5 / 5")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+    expect(screen.getByText("$47")).toBeInTheDocument();
+    expect(screen.getByText("$17")).toBeInTheDocument();
+    expect(screen.getByText(/Includes 2 Free Bonuses/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Select preview: 4 Characters/i }));
+    expect(screen.getByText("3 / 3")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Child's name/i), { target: { value: "Sophia" } });
     fireEvent.click(screen.getByRole("button", { name: /Girl · light skin, golden-brown hair/i }));

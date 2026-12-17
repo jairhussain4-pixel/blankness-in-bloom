@@ -69,34 +69,22 @@ export const GALLERY_SLIDES: ReadonlyArray<{
   label: string;
 }> = [
   {
-    id: "slide-1-cover",
-    src: "/img/slide-1-cover-noah.jpg",
-    alt: "The Night Noah Saved Christmas personalized storybook cover",
-    label: "Cover",
+    id: "hero-slide-1",
+    src: "/img/hero-slide-1-bundle-main.jpg",
+    alt: "The Night Noah Saved Christmas Full-Color Storybook plus 2 Free Bonuses",
+    label: "Full Bundle",
   },
   {
-    id: "slide-2-story-boy",
-    src: "/img/slide-2-story-page-noah.jpg",
-    alt: "Illustrated Story Page 1 featuring Noah's name in the story",
-    label: "Story Page (Boy)",
+    id: "hero-slide-2",
+    src: "/img/hero-slide-2-whats-inside.jpg",
+    alt: "Full-Color Storybook plus 2 Free Bonuses: Coloring Book and Santa's Certificate",
+    label: "What's Inside",
   },
   {
-    id: "slide-3-story-girl",
-    src: "/img/slide-3-story-page-girl.jpg",
-    alt: "Illustrated story page featuring a girl character",
-    label: "Story Page (Girl)",
-  },
-  {
-    id: "slide-4-coloring",
-    src: "/img/slide-4-coloring-page-noah.jpg",
-    alt: "Matching black-and-white Christmas coloring book page",
-    label: "Coloring Page",
-  },
-  {
-    id: "slide-5-certificate",
-    src: "/img/slide-5-certificate-ready.jpg",
-    alt: "Official Santa's Helper Certificate ready to print and handwrite name",
-    label: "Certificate",
+    id: "hero-slide-3",
+    src: "/img/hero-slide-3-4-characters.jpg",
+    alt: "Choose from 4 illustrated Christmas characters for boys and girls",
+    label: "4 Characters",
   },
 ];
 
@@ -116,31 +104,37 @@ export const BENEFIT_BULLETS: ReadonlyArray<string> = [
 ];
 
 export const INCLUDED_CARDS: ReadonlyArray<{
+  badge: string;
+  isMain?: boolean;
   title: string;
   description: string;
   image: string;
   alt: string;
 }> = [
   {
-    title: "Illustrated Full-Color Storybook (PDF)",
+    badge: "MAIN PRODUCT",
+    isMain: true,
+    title: "Full-Color Personalized Storybook (9 Pages, PDF)",
     description:
-      '9 pages: personalized cover, dedication page, 6 fully illustrated story pages, and a keepsake "The End" page with space for their Christmas wish.',
+      'Cover + dedication page + 6 full-color illustrated story pages where your child saves Christmas with Twinkle the reindeer + keepsake "The End" page.',
     image: "/img/cover-boy-light.jpg",
-    alt: "Illustrated full-color Christmas storybook cover",
+    alt: "Illustrated full-color personalized Christmas storybook cover",
   },
   {
-    title: "Matching Coloring Book (PDF)",
+    badge: "FREE BONUS #1",
+    title: "Matching Black-and-White Coloring Book (8 Pages, PDF)",
     description:
-      'The same story in 6 crisp black-and-white coloring pages, plus a personalized cover and a "Draw Yourself with Santa!" page.',
+      "The exact same story in crisp black-and-white line art to print and color as many times as they want.",
     image: "/img/color1-boy-light.jpg",
     alt: "Matching black-and-white Christmas coloring book page",
   },
   {
+    badge: "FREE BONUS #2",
     title: "Official Santa's Helper Certificate (PDF)",
     description:
-      "Signed by Santa, personalized with your child's name and your dedication. Ready to print and frame.",
+      "Ready to print and frame, signed by Santa with a clean line for their name.",
     image: "/img/slide-5-certificate-ready.jpg",
-    alt: "Official Santa's Helper certificate ready to print",
+    alt: "Official Santa's Helper certificate ready to print and frame",
   },
 ];
 

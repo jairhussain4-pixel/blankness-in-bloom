@@ -32,6 +32,13 @@ export function OfferTestimonialsFaqReviews() {
                 />
               </div>
               <div className="p-5 flex-1 flex flex-col">
+                <span
+                  className={`inline-block w-max px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide text-white mb-2.5 ${
+                    card.isMain ? "bg-[#AA2022]" : "bg-[#1C4D34]"
+                  }`}
+                >
+                  {card.badge}
+                </span>
                 <h3 className="font-heading text-xl text-[#1C4D34] mb-2">{card.title}</h3>
                 <p className="text-sm text-[#2D2621] leading-relaxed">{card.description}</p>
               </div>
