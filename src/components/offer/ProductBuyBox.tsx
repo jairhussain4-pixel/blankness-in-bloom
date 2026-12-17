@@ -449,12 +449,8 @@ export function ProductBuyBox({
         <a
           id="cta"
           href={WHOP_CHECKOUT_URL}
-          onClick={(e) => {
+          onClick={() => {
             onCheckoutClick();
-            if (WHOP_CHECKOUT_URL.startsWith("http")) {
-              e.preventDefault();
-              window.location.href = WHOP_CHECKOUT_URL;
-            }
           }}
           className="mt-4 block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base sm:text-lg py-3.5 px-5 shadow-[0_5px_0_#7A1517] active:translate-y-0.5 transition-all no-underline"
         >

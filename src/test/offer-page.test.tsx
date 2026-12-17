@@ -126,6 +126,26 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     installDomPolyfills();
   });
 
+  it("preserves the tracking-enriched checkout link when saving personalization", () => {
+    render(<ClonedOfferHarness />);
+    const link = screen.getByRole("link", {
+      name: "Get Your Personalized Christmas Book — $17",
+    });
+    const trackedUrl = `${WHOP_CHECKOUT_URL}?utm_source=facebook&utm_campaign=christmas`;
+    link.setAttribute("href", trackedUrl);
+    // Cancel at the document, after React handles the click, to avoid jsdom navigation.
+    let preventedByCheckout = true;
+    const stopNavigation = (event: Event) => {
+      preventedByCheckout = event.defaultPrevented;
+      event.preventDefault();
+    };
+    document.addEventListener("click", stopNavigation, { once: true });
+    fireEvent.click(link);
+    expect(preventedByCheckout).toBe(false);
+    expect(link).toHaveAttribute("href", trackedUrl);
+    expect(loadBookState()).toEqual(INITIAL_FORM_STATE);
+  });
+
   it("has the 8 hero gallery slides and certificate files intact in public/", () => {
     const publicDir = path.resolve(process.cwd(), "public");
     expect(fs.existsSync(path.join(publicDir, "book.js"))).toBe(true);

@@ -90,10 +90,6 @@ function ChristmasOfferPage() {
     }
 
     handlePersist();
-    if (WHOP_CHECKOUT_URL.startsWith("http")) {
-      e.preventDefault();
-      window.location.href = WHOP_CHECKOUT_URL;
-    }
   };
 
   return (

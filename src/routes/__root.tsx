@@ -132,6 +132,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    const src = "https://cdn.utmify.com.br/scripts/utms/latest.js";
+    if (document.querySelector(`script[src="${src}"]`)) return;
+    // Run after hydration so the tracker cannot mutate links during React's first render.
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.defer = true;
+    script.setAttribute("data-utmify-prevent-xcod-sck", "");
+    script.setAttribute("data-utmify-prevent-subids", "");
+    document.head.appendChild(script);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
