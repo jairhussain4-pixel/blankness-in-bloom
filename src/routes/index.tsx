@@ -46,12 +46,14 @@ function ChristmasOfferPage() {
     setBookState(loadBookState());
   }, []);
 
-  const hasEnteredName = sanitizeChildName(bookState.name).length > 0;
-  const displayName = cleanChildName(bookState.name);
+  // Fast Refresh can briefly restore an empty state while replacing this route.
+  const currentBookState = bookState ?? INITIAL_FORM_STATE;
+  const hasEnteredName = sanitizeChildName(currentBookState.name).length > 0;
+  const displayName = cleanChildName(currentBookState.name);
 
   const updateBookState = (patch: Partial<BookState>) => {
     setBookState((prev) => {
-      const next = { ...prev, ...patch };
+      const next = { ...INITIAL_FORM_STATE, ...prev, ...patch };
       saveBookState(next);
       return next;
     });
@@ -70,7 +72,7 @@ function ChristmasOfferPage() {
   };
 
   const handlePersist = () => {
-    saveBookState(bookState);
+    saveBookState(currentBookState);
   };
 
   const handleStickyMobileClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -119,11 +121,11 @@ function ChristmasOfferPage() {
 
             {/* Right Column: Buy Box + 3-Step Personalizer + CTA + Accordions */}
             <ProductBuyBox
-              nameValue={bookState.name}
+              nameValue={currentBookState.name}
               displayName={displayName}
               hasCustomName={hasEnteredName}
-              charKey={bookState.char}
-              fromValue={bookState.from}
+              charKey={currentBookState.char}
+              fromValue={currentBookState.from}
               onNameChange={handleNameChange}
               onCharChange={handleCharChange}
               onFromChange={handleFromChange}
