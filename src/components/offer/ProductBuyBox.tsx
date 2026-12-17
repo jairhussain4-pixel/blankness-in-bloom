@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   BookOpen,
   Check,
@@ -12,9 +13,11 @@ import {
   BENEFIT_BULLETS,
   CHARACTERS,
   FAMILY_LOVE_POINTS,
+  GABI_INDIVIDUAL_PORTRAITS,
   HOW_IT_WORKS_STEPS,
   INCLUDED_CARDS,
   PRODUCT_FEATURES,
+  STORY_PAGE_ONE,
   WHOP_CHECKOUT_URL,
   type CharacterKey,
 } from "@/data/offer-data";
@@ -61,12 +64,14 @@ export function ProductBuyBox({
   onFromChange,
   onCheckoutClick,
 }: ProductBuyBoxProps) {
+  const [previewTab, setPreviewTab] = useState<"cover" | "dedication" | "page1">("cover");
   const selectedChar = CHARACTERS.find((c) => c.key === charKey) ?? CHARACTERS[0];
   const selectedGender = selectedChar?.gender ?? "boy";
   const selectedTone = selectedChar?.tone ?? "light";
   const matchingChars = CHARACTERS.filter((c) => c.gender === selectedGender);
   const trimmedFrom = fromValue.trim();
   const isLongName = displayName.length > 9;
+  const pageOneText = STORY_PAGE_ONE.text.split("{name}").join(displayName);
   const ctaLabel = hasCustomName
     ? `Get ${displayName}'s Christmas Book — $17`
     : "Get Your Personalized Christmas Book — $17";
@@ -178,8 +183,8 @@ export function ProductBuyBox({
             })}
           </div>
 
-          {/* 2 Side-by-Side Portrait Cards for Selected Gender */}
-          <div id="chars" className="grid grid-cols-2 gap-3">
+          {/* 6 Uniform Square (1:1) Character Cards for Selected Gender */}
+          <div id="chars" className="grid grid-cols-3 gap-2 sm:gap-2.5">
             {matchingChars.map((char) => {
               const isSelected = charKey === char.key;
               return (
@@ -199,22 +204,22 @@ export function ProductBuyBox({
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-[#AA2022] text-white shadow flex items-center justify-center"
+                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-[#AA2022] text-white shadow flex items-center justify-center"
                     >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <Check className="w-3 h-3 stroke-[3]" />
                     </span>
                   )}
-                  <div className="w-full aspect-[4/5] overflow-hidden bg-[#0c1834]">
+                  <div className="w-full aspect-square overflow-hidden bg-[#FDF6EC]">
                     <img
                       src={char.thumb}
                       alt={char.toneLabel}
-                      width={320}
-                      height={400}
-                      className="w-full h-full object-cover object-[35%_20%] block"
+                      width={240}
+                      height={240}
+                      className="w-full h-full object-cover object-top block"
                     />
                   </div>
                   <span
-                    className={`w-full flex-1 flex items-center justify-center py-2 px-2 text-xs sm:text-[13px] font-bold text-center leading-snug ${
+                    className={`w-full flex-1 flex items-center justify-center py-1.5 px-1 text-[10.5px] sm:text-xs font-bold text-center leading-tight ${
                       isSelected ? "bg-[#AA2022] text-white" : "bg-[#FBF5E6] text-[#2D2621]"
                     }`}
                   >
@@ -252,18 +257,50 @@ export function ProductBuyBox({
           />
         </div>
 
-        {/* Live Book Cover Preview inside card (right above CTA) */}
+        {/* Live Book Cover & Pages Preview inside card (right above CTA) */}
         <div
           aria-live="polite"
           className="mt-4 rounded-xl border border-[#ead9b5] bg-[#FBF5E6]/85 p-3 sm:p-3.5"
         >
-          <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C4D34] mb-2.5">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C4D34] mb-2">
             <span className="w-2 h-2 rounded-full bg-[#1C4D34]" aria-hidden="true" />
             <span>Live Preview — updates as you type</span>
           </div>
 
-          {selectedChar && (
-            <div className="w-[156px] sm:w-[172px] mx-auto xmas-cover-wrap">
+          <div
+            role="tablist"
+            aria-label="Live book preview tabs"
+            className="grid grid-cols-3 gap-1.5 mb-3"
+          >
+            {(
+              [
+                { id: "cover", label: "Book Cover" },
+                { id: "dedication", label: "Dedication" },
+                { id: "page1", label: "Story Page 1" },
+              ] as const
+            ).map((tab) => {
+              const isTabActive = previewTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isTabActive}
+                  onClick={() => setPreviewTab(tab.id)}
+                  className={`py-1.5 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer ${
+                    isTabActive
+                      ? "bg-[#1C4D34] border-[#1C4D34] text-white"
+                      : "bg-white border-[#ead9b5] text-[#2D2621] hover:border-[#C49634]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedChar && previewTab === "cover" && (
+            <div className="w-[164px] sm:w-[180px] mx-auto xmas-cover-wrap">
               <div className="xmas-cover xmas-cover-compact">
                 <img
                   src={selectedChar.cover}
@@ -281,9 +318,87 @@ export function ProductBuyBox({
                   </span>
                   <span className="block xmas-cover-t2"> Saved Christmas</span>
                 </div>
+                <div className="absolute bottom-2 left-2 right-2 z-10 flex items-center gap-2 rounded-lg bg-[#0c1834]/80 border border-[#F4CD6E]/70 px-2 py-1 backdrop-blur-sm">
+                  <img
+                    src={selectedChar.thumb}
+                    alt={selectedChar.toneLabel}
+                    width={36}
+                    height={36}
+                    className="w-8 h-8 rounded-full aspect-square object-cover object-top border border-[#F4CD6E] shrink-0"
+                  />
+                  <span className="text-[10px] font-bold text-white leading-tight truncate">
+                    {selectedChar.toneLabel}
+                  </span>
+                </div>
               </div>
             </div>
           )}
+
+          {selectedChar && previewTab === "dedication" && (
+            <div className="w-[180px] sm:w-[200px] mx-auto aspect-[3/4] rounded-xl bg-[#FBF5E6] border-2 border-[#C49634] p-3 shadow-md flex flex-col items-center justify-between text-center">
+              <div className="w-16 h-16 rounded-md overflow-hidden border-2 border-[#C49634] shrink-0">
+                <img
+                  src={selectedChar.thumb}
+                  alt={selectedChar.toneLabel}
+                  width={96}
+                  height={96}
+                  className="w-full h-full aspect-square object-cover object-top block"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] text-[#5b5045] m-0">This book was made especially for</p>
+                <p className="font-heading text-xl text-[#AA2022] leading-tight mt-0.5 truncate max-w-[160px]">
+                  {displayName}
+                </p>
+                <p className="text-[10px] font-bold text-[#1C4D34]">Christmas 2026</p>
+              </div>
+              <p className="font-script text-base text-[#1C4D34] leading-tight break-words line-clamp-2">
+                {trimmedFrom.length > 0 ? trimmedFrom : "Love, Grandma & Grandpa"}
+              </p>
+            </div>
+          )}
+
+          {selectedChar && previewTab === "page1" && (
+            <div className="max-w-[260px] mx-auto rounded-xl bg-white border border-[#C49634]/60 overflow-hidden shadow-sm">
+              <div className="aspect-[4/3] w-full overflow-hidden border-b-2 border-[#C49634]">
+                <img
+                  src={selectedChar.scene1}
+                  alt={`${displayName} looking out the snowy Christmas Eve window`}
+                  width={360}
+                  height={270}
+                  className="w-full h-full object-cover block"
+                />
+              </div>
+              <div className="p-2.5 text-center bg-[#FBF5E6]">
+                <p className="font-heading text-sm text-[#AA2022] mb-1">{STORY_PAGE_ONE.title}</p>
+                <p className="text-[11px] text-[#2D2621] leading-snug">{pageOneText}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Individual Gabi Sample Portraits (1:1 aspect-square) */}
+          <div className="mt-3 pt-2.5 border-t border-[#ead9b5]">
+            <p className="text-[11px] font-bold text-[#1C4D34] text-center mb-1.5">
+              Custom Character Keepsake Styles
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {GABI_INDIVIDUAL_PORTRAITS.map((portrait) => (
+                <div
+                  key={portrait.id}
+                  className="w-full aspect-square rounded-lg overflow-hidden border border-[#ead9b5] bg-white"
+                >
+                  <img
+                    src={portrait.src}
+                    alt={portrait.alt}
+                    width={160}
+                    height={160}
+                    loading="lazy"
+                    className="w-full h-full aspect-square object-cover block"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
 
           <p className="mt-2.5 text-center text-xs sm:text-[13px] text-[#5b5045] break-words">
             <span className="font-bold text-[#1C4D34]">Dedication:</span>{" "}

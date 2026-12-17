@@ -1,7 +1,21 @@
 /* ==== CONFIG: paste the Whop checkout link here ==== */
 export const WHOP_CHECKOUT_URL = "#whop-checkout";
 
-export type CharacterKey = "boy-light" | "boy-dark" | "girl-light" | "girl-dark";
+export type PdfCharacterKey = "boy-light" | "boy-dark" | "girl-light" | "girl-dark";
+
+export type CharacterKey =
+  | "boy-1"
+  | "boy-2"
+  | "boy-3"
+  | "boy-4"
+  | "boy-5"
+  | "boy-6"
+  | "girl-1"
+  | "girl-2"
+  | "girl-3"
+  | "girl-4"
+  | "girl-5"
+  | "girl-6";
 
 export interface BookState {
   name: string;
@@ -21,72 +35,187 @@ export interface FaqItem {
 
 export const BOOK_DEFAULTS: BookState = {
   name: "Noah",
-  char: "boy-light",
+  char: "boy-1",
   from: "Love, Grandma & Grandpa",
 };
 
 export const INITIAL_FORM_STATE: BookState = {
   name: "",
-  char: "boy-light",
+  char: "boy-1",
   from: "",
 };
 
 export const CHARACTERS: ReadonlyArray<{
   key: CharacterKey;
+  pdfChar: PdfCharacterKey;
   gender: "boy" | "girl";
   tone: "light" | "dark";
   toneLabel: string;
-  shortLabel: string;
   label: string;
   thumb: string;
   cover: string;
   scene1: string;
 }> = [
   {
-    key: "boy-light",
+    key: "boy-1",
+    pdfChar: "boy-light",
     gender: "boy",
     tone: "light",
-    toneLabel: "Light skin · Brown hair",
-    shortLabel: "Boy · Light",
-    label: "Boy · light skin, sandy-brown hair",
-    thumb: "/img/thumb-boy-light.jpg",
+    toneLabel: "Light · Blonde Hair",
+    label: "Boy 1 · light skin, sandy blonde tousled hair, light eyes",
+    thumb: "/img/menino-opcao-01.png",
     cover: "/img/cover-boy-light.jpg",
     scene1: "/img/scene1-boy-light.jpg",
   },
   {
-    key: "boy-dark",
+    key: "boy-2",
+    pdfChar: "boy-dark",
     gender: "boy",
     tone: "dark",
-    toneLabel: "Brown skin · Dark hair",
-    shortLabel: "Boy · Brown",
-    label: "Boy · brown skin, dark curly hair",
-    thumb: "/img/thumb-boy-dark.jpg",
+    toneLabel: "Brown Skin · Curly",
+    label: "Boy 2 · warm brown skin, curly black hair, dark eyes",
+    thumb: "/img/menino-opcao-02.png",
     cover: "/img/cover-boy-dark.jpg",
     scene1: "/img/scene1-boy-dark.jpg",
   },
   {
-    key: "girl-light",
+    key: "boy-3",
+    pdfChar: "boy-light",
+    gender: "boy",
+    tone: "light",
+    toneLabel: "Fair · Ginger Hair",
+    label: "Boy 3 · fair skin, ginger copper hair, freckles",
+    thumb: "/img/menino-opcao-03.png",
+    cover: "/img/cover-boy-light.jpg",
+    scene1: "/img/scene1-boy-light.jpg",
+  },
+  {
+    key: "boy-4",
+    pdfChar: "boy-light",
+    gender: "boy",
+    tone: "light",
+    toneLabel: "Light Tan · Straight",
+    label: "Boy 4 · light olive-tan skin, straight dark hair",
+    thumb: "/img/menino-opcao-04.png",
+    cover: "/img/cover-boy-light.jpg",
+    scene1: "/img/scene1-boy-light.jpg",
+  },
+  {
+    key: "boy-5",
+    pdfChar: "boy-dark",
+    gender: "boy",
+    tone: "dark",
+    toneLabel: "Deep Brown · Afro",
+    label: "Boy 5 · deep brown skin, short afro-textured hair",
+    thumb: "/img/menino-opcao-05.png",
+    cover: "/img/cover-boy-dark.jpg",
+    scene1: "/img/scene1-boy-dark.jpg",
+  },
+  {
+    key: "boy-6",
+    pdfChar: "boy-light",
+    gender: "boy",
+    tone: "dark",
+    toneLabel: "Olive Tan · Wavy",
+    label: "Boy 6 · olive-tan skin, wavy brown hair, brown eyes",
+    thumb: "/img/menino-opcao-06.png",
+    cover: "/img/cover-boy-light.jpg",
+    scene1: "/img/scene1-boy-light.jpg",
+  },
+  {
+    key: "girl-1",
+    pdfChar: "girl-dark",
+    gender: "girl",
+    tone: "dark",
+    toneLabel: "Deep Brown · Puffs",
+    label: "Girl 1 · deep brown skin, curly afro puffs and red bows",
+    thumb: "/img/menina-opcao-01.png",
+    cover: "/img/cover-girl-dark.jpg",
+    scene1: "/img/scene1-girl-dark.jpg",
+  },
+  {
+    key: "girl-2",
+    pdfChar: "girl-light",
     gender: "girl",
     tone: "light",
-    toneLabel: "Light skin · Blonde/light brown hair",
-    shortLabel: "Girl · Light",
-    label: "Girl · light skin, golden-brown hair",
-    thumb: "/img/thumb-girl-light.jpg",
+    toneLabel: "Fair · Ginger Braid",
+    label: "Girl 2 · fair skin, ginger braid, green eyes, freckles",
+    thumb: "/img/menina-opcao-02.png",
     cover: "/img/cover-girl-light.jpg",
     scene1: "/img/scene1-girl-light.jpg",
   },
   {
-    key: "girl-dark",
+    key: "girl-3",
+    pdfChar: "girl-light",
+    gender: "girl",
+    tone: "light",
+    toneLabel: "Light · Dark Bangs",
+    label: "Girl 3 · light tan skin, sleek dark hair with bangs and red bow",
+    thumb: "/img/menina-opcao-03.png",
+    cover: "/img/cover-girl-light.jpg",
+    scene1: "/img/scene1-girl-light.jpg",
+  },
+  {
+    key: "girl-4",
+    pdfChar: "girl-dark",
     gender: "girl",
     tone: "dark",
-    toneLabel: "Brown skin · Dark curly hair",
-    shortLabel: "Girl · Brown",
-    label: "Girl · brown skin, dark curly hair",
-    thumb: "/img/thumb-girl-dark.jpg",
+    toneLabel: "Deep Brown · Braids",
+    label: "Girl 4 · deep brown skin, beaded braids, dark eyes",
+    thumb: "/img/menina-opcao-04.png",
     cover: "/img/cover-girl-dark.jpg",
     scene1: "/img/scene1-girl-dark.jpg",
   },
+  {
+    key: "girl-5",
+    pdfChar: "girl-light",
+    gender: "girl",
+    tone: "dark",
+    toneLabel: "Medium Tan · Wavy",
+    label: "Girl 5 · medium tan skin, long wavy brown hair, brown eyes",
+    thumb: "/img/menina-opcao-05.png",
+    cover: "/img/cover-girl-light.jpg",
+    scene1: "/img/scene1-girl-light.jpg",
+  },
+  {
+    key: "girl-6",
+    pdfChar: "girl-light",
+    gender: "girl",
+    tone: "light",
+    toneLabel: "Fair · Blonde Bob",
+    label: "Girl 6 · fair skin, blonde bob with red headband, blue eyes",
+    thumb: "/img/menina-opcao-06.png",
+    cover: "/img/cover-girl-light.jpg",
+    scene1: "/img/scene1-girl-light.jpg",
+  },
 ];
+
+export const GABI_INDIVIDUAL_PORTRAITS: ReadonlyArray<{
+  id: string;
+  src: string;
+  alt: string;
+}> = [
+  {
+    id: "gabi-1",
+    src: "/img/menina-individual-01.png",
+    alt: "Gabi smiling in cozy Christmas living room portrait",
+  },
+  {
+    id: "gabi-2",
+    src: "/img/menina-individual-02.png",
+    alt: "Gabi holding a glowing golden Christmas star",
+  },
+  {
+    id: "gabi-3",
+    src: "/img/menina-individual-03.png",
+    alt: "Gabi hugging a plush Christmas teddy bear",
+  },
+];
+
+export const STORY_PAGE_ONE = {
+  title: "A Light in the Sky",
+  text: "It was Christmas Eve, and the snow was falling softly. {name} was supposed to be asleep, but something sparkled outside the window. High in the starry sky, a tiny golden light flickered... and fell from Santa's sleigh!",
+};
 
 export const GALLERY_SLIDES: ReadonlyArray<{
   id: string;
@@ -344,13 +473,36 @@ export function cleanChildName(raw: string): string {
   return sanitizeChildName(raw) || BOOK_DEFAULTS.name;
 }
 
+const CHARACTER_KEY_SET: ReadonlySet<string> = new Set([
+  "boy-1",
+  "boy-2",
+  "boy-3",
+  "boy-4",
+  "boy-5",
+  "boy-6",
+  "girl-1",
+  "girl-2",
+  "girl-3",
+  "girl-4",
+  "girl-5",
+  "girl-6",
+]);
+
+const LEGACY_CHAR_MAP: Record<string, CharacterKey> = {
+  "boy-light": "boy-1",
+  "boy-dark": "boy-2",
+  "girl-light": "girl-6",
+  "girl-dark": "girl-1",
+};
+
 export function isCharacterKey(value: string | null): value is CharacterKey {
-  return (
-    value === "boy-light" ||
-    value === "boy-dark" ||
-    value === "girl-light" ||
-    value === "girl-dark"
-  );
+  return value !== null && CHARACTER_KEY_SET.has(value);
+}
+
+function resolveCharacterKey(value: unknown): CharacterKey | null {
+  if (typeof value !== "string") return null;
+  if (isCharacterKey(value)) return value;
+  return LEGACY_CHAR_MAP[value] ?? null;
 }
 
 export function loadBookState(): BookState {
@@ -362,18 +514,23 @@ export function loadBookState(): BookState {
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed === "object" && parsed !== null) {
         if ("name" in parsed && typeof parsed.name === "string") state.name = parsed.name;
-        if ("char" in parsed && typeof parsed.char === "string" && isCharacterKey(parsed.char)) {
-          state.char = parsed.char;
+        const fromVariant =
+          "variant" in parsed ? resolveCharacterKey(parsed.variant) : null;
+        const fromChar = "char" in parsed ? resolveCharacterKey(parsed.char) : null;
+        if (fromVariant) {
+          state.char = fromVariant;
+        } else if (fromChar) {
+          state.char = fromChar;
         }
         if ("from" in parsed && typeof parsed.from === "string") state.from = parsed.from;
       }
     }
     const q = new URLSearchParams(window.location.search);
     const qName = q.get("name");
-    const qChar = q.get("char");
+    const qVariant = resolveCharacterKey(q.get("variant")) ?? resolveCharacterKey(q.get("char"));
     const qFrom = q.get("from");
     if (qName !== null) state.name = qName;
-    if (isCharacterKey(qChar)) state.char = qChar;
+    if (qVariant) state.char = qVariant;
     if (qFrom !== null) state.from = qFrom;
   } catch {
     // Ignore storage errors
@@ -382,13 +539,17 @@ export function loadBookState(): BookState {
 }
 
 export function saveBookState(state: BookState): void {
-  if (typeof window !== "undefined" && window.saveState) {
-    window.saveState(state);
-    return;
-  }
   if (typeof window === "undefined") return;
+  const match = CHARACTERS.find((c) => c.key === state.char) ?? CHARACTERS[0];
+  const pdfChar: PdfCharacterKey = match?.pdfChar ?? "boy-light";
+  const payload = {
+    name: state.name,
+    char: pdfChar,
+    variant: state.char,
+    from: state.from,
+  };
   try {
-    window.localStorage.setItem("xmasBook", JSON.stringify(state));
+    window.localStorage.setItem("xmasBook", JSON.stringify(payload));
   } catch {
     // Ignore storage errors
   }

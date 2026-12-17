@@ -12,6 +12,7 @@ import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
 import {
   CHARACTERS,
   CUSTOMER_FEEDBACK_CARDS,
+  GABI_INDIVIDUAL_PORTRAITS,
   GALLERY_SLIDES,
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
@@ -145,8 +146,32 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       expect(fs.existsSync(path.join(publicDir, slide.src))).toBe(true);
     }
 
+    expect(CHARACTERS.filter((c) => c.gender === "boy").map((c) => c.thumb)).toEqual([
+      "/img/menino-opcao-01.png",
+      "/img/menino-opcao-02.png",
+      "/img/menino-opcao-03.png",
+      "/img/menino-opcao-04.png",
+      "/img/menino-opcao-05.png",
+      "/img/menino-opcao-06.png",
+    ]);
+    expect(CHARACTERS.filter((c) => c.gender === "girl").map((c) => c.thumb)).toEqual([
+      "/img/menina-opcao-01.png",
+      "/img/menina-opcao-02.png",
+      "/img/menina-opcao-03.png",
+      "/img/menina-opcao-04.png",
+      "/img/menina-opcao-05.png",
+      "/img/menina-opcao-06.png",
+    ]);
+    expect(GABI_INDIVIDUAL_PORTRAITS.map((p) => p.src)).toEqual([
+      "/img/menina-individual-01.png",
+      "/img/menina-individual-02.png",
+      "/img/menina-individual-03.png",
+    ]);
     for (const char of CHARACTERS) {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
+    }
+    for (const portrait of GABI_INDIVIDUAL_PORTRAITS) {
+      expect(fs.existsSync(path.join(publicDir, portrait.src))).toBe(true);
     }
 
     expect(LONG_STORY_VIDEOS.map((v) => v.src)).toEqual([
@@ -183,17 +208,27 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(fromInput).toHaveValue("");
     expect(fromInput).toHaveAttribute("placeholder", "e.g., Love, Grandma & Grandpa");
 
-    // Step 2 heading + Boy/Girl toggle + 2 Boy options visible initially
+    // Step 2 heading + Boy/Girl toggle + 6 Boy options visible initially
     expect(
       screen.getByText("Choose who looks most like your child or grandchild"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Boy" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Girl" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText("Light skin · Brown hair")).toBeInTheDocument();
-    expect(screen.getByText("Brown skin · Dark hair")).toBeInTheDocument();
-    expect(screen.queryByText("Light skin · Blonde/light brown hair")).not.toBeInTheDocument();
-    expect(screen.queryByText("Brown skin · Dark curly hair")).not.toBeInTheDocument();
+    const charsEl = document.getElementById("chars");
+    expect(charsEl).not.toBeNull();
+    if (charsEl) {
+      expect(within(charsEl).getAllByRole("button")).toHaveLength(6);
+    }
+    expect(screen.getByRole("button", { name: "Boy · Light · Blonde Hair" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Boy · Deep Brown · Afro" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Girl · Fair · Blonde Bob" }),
+    ).not.toBeInTheDocument();
 
+    // 3 individual Gabi portraits + Live Preview cover
+    for (const portrait of GABI_INDIVIDUAL_PORTRAITS) {
+      expect(screen.getByAltText(portrait.alt)).toBeInTheDocument();
+    }
     expect(screen.getByText(/Live Preview — updates as you type/i)).toBeInTheDocument();
     expect(
       screen.getByAltText("Live cover preview: The Night Noah Saved Christmas"),
@@ -225,16 +260,16 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     }
     expect(screen.getByText("8 / 8")).toBeInTheDocument();
 
-    // Switching Girl toggle reveals 2 Girl options & updates live cover preview immediately
+    // Switching Girl toggle reveals 6 Girl options & updates live cover + pages immediately
     fireEvent.change(nameInput, { target: { value: "Sophia" } });
     fireEvent.click(screen.getByRole("button", { name: "Girl" }));
-    expect(screen.getByText("Light skin · Blonde/light brown hair")).toBeInTheDocument();
-    expect(screen.getByText("Brown skin · Dark curly hair")).toBeInTheDocument();
-    expect(
-      screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
-    ).toHaveAttribute("src", "/img/cover-girl-light.jpg");
+    if (charsEl) {
+      expect(within(charsEl).getAllByRole("button")).toHaveLength(6);
+    }
+    expect(screen.getByRole("button", { name: "Girl · Fair · Blonde Bob" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Girl · Deep Brown · Puffs" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Girl · Brown skin · Dark curly hair/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Girl · Deep Brown · Braids" }));
     fireEvent.change(fromInput, { target: { value: "Love, Nana" } });
 
     expect(
@@ -244,9 +279,17 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(
       screen.getByRole("link", { name: /Get Sophia's Christmas Book — \$17/i }),
     ).toBeInTheDocument();
+
+    // Live Dedication & Story Page 1 tabs update dynamically with child's name + chosen character
+    fireEvent.click(screen.getByRole("tab", { name: "Dedication" }));
+    expect(screen.getByText("This book was made especially for")).toBeInTheDocument();
+    expect(screen.getAllByText("Love, Nana").length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(screen.getByRole("tab", { name: "Story Page 1" }));
+    expect(screen.getByText(/Sophia was supposed to be asleep/i)).toBeInTheDocument();
+
     expect(loadBookState()).toMatchObject({
       name: "Sophia",
-      char: "girl-dark",
+      char: "girl-4",
       from: "Love, Nana",
     });
 
