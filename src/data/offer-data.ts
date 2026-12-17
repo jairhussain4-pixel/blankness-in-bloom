@@ -144,13 +144,37 @@ export const GALLERY_SLIDES: ReadonlyArray<{
   },
 ];
 
-export interface StoryVideoItem {
+export interface LongVideoItem {
   id: string;
+  label: string;
   title: string;
-  caption: string;
   src: string;
   poster: string;
 }
+
+export const LONG_STORY_VIDEOS: ReadonlyArray<LongVideoItem> = [
+  {
+    id: "video-long-1",
+    label: "Grandma's Full Tour",
+    title: "Grandma showing the full personalized Christmas storybook tour",
+    src: "/videos/video-long-1-grandma-full-story.mp4",
+    poster: "/videos/video-long-1-poster.jpg",
+  },
+  {
+    id: "video-long-2",
+    label: "Coloring & Full Kit",
+    title: "Mom showing the coloring book and full printable kit",
+    src: "/videos/video-long-2-mom-coloring-bundle.mp4",
+    poster: "/videos/video-long-2-poster.jpg",
+  },
+  {
+    id: "video-long-3",
+    label: "Bedtime Magic",
+    title: "Dad reading the personalized Christmas story at bedtime",
+    src: "/videos/video-long-3-dad-cover-bedtime.mp4",
+    poster: "/videos/video-long-3-poster.jpg",
+  },
+];
 
 export interface CustomerFeedbackItem {
   id: string;
@@ -187,45 +211,6 @@ export const CUSTOMER_FEEDBACK_CARDS: ReadonlyArray<CustomerFeedbackItem> = [
       "Such a thoughtful and unique gift! My little boy couldn't believe he was actually the hero saving Christmas. The Santa's Helper certificate was the perfect finishing touch. I would absolutely recommend this to other parents and grandparents!",
     author: "Amanda L.",
     initials: "AL",
-  },
-];
-
-/* Drop video-1..5 MP4s & poster JPGs into public/videos/ using these exact filenames */
-export const STORY_VIDEOS: ReadonlyArray<StoryVideoItem> = [
-  {
-    id: "video-1",
-    title: "Grandma gifting the personalized Christmas book",
-    caption: "Grandma's Gift",
-    src: "/videos/video-1-grandma-book.mp4",
-    poster: "/videos/video-1-poster.jpg",
-  },
-  {
-    id: "video-2",
-    title: "Mom showing the full personalized bundle",
-    caption: "Full Bundle",
-    src: "/videos/video-2-mom-full-bundle.mp4",
-    poster: "/videos/video-2-poster.jpg",
-  },
-  {
-    id: "video-3",
-    title: "Dad reading the open storybook pages",
-    caption: "Open Storybook",
-    src: "/videos/video-3-dad-open-book.mp4",
-    poster: "/videos/video-3-poster.jpg",
-  },
-  {
-    id: "video-4",
-    title: "Child coloring the matching coloring book pages",
-    caption: "Child Coloring",
-    src: "/videos/video-4-child-coloring.mp4",
-    poster: "/videos/video-4-poster.jpg",
-  },
-  {
-    id: "video-5",
-    title: "Cozy Christmas Eve bedtime reading",
-    caption: "Bedtime Reading",
-    src: "/videos/video-5-bedtime-reading.mp4",
-    poster: "/videos/video-5-poster.jpg",
   },
 ];
 

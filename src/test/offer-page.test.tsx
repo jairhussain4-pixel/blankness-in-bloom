@@ -15,7 +15,7 @@ import {
   GALLERY_SLIDES,
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
-  STORY_VIDEOS,
+  LONG_STORY_VIDEOS,
   cleanChildName,
   loadBookState,
   sanitizeChildName,
@@ -63,8 +63,8 @@ function ClonedOfferHarness() {
     <>
       <OfferHeader />
       <ProductGallery activeIndex={activeIndex} onSelectIndex={setActiveIndex} />
-      <StoryVideoCarousel />
       <CustomerFeedbackSection />
+      <StoryVideoCarousel />
       <ProductBuyBox
         nameValue={name}
         displayName={displayName}
@@ -149,14 +149,12 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
     }
 
-    expect(STORY_VIDEOS.map((v) => v.src)).toEqual([
-      "/videos/video-1-grandma-book.mp4",
-      "/videos/video-2-mom-full-bundle.mp4",
-      "/videos/video-3-dad-open-book.mp4",
-      "/videos/video-4-child-coloring.mp4",
-      "/videos/video-5-bedtime-reading.mp4",
+    expect(LONG_STORY_VIDEOS.map((v) => v.src)).toEqual([
+      "/videos/video-long-1-grandma-full-story.mp4",
+      "/videos/video-long-2-mom-coloring-bundle.mp4",
+      "/videos/video-long-3-dad-cover-bedtime.mp4",
     ]);
-    for (const video of STORY_VIDEOS) {
+    for (const video of LONG_STORY_VIDEOS) {
       expect(fs.existsSync(path.join(publicDir, video.src))).toBe(true);
       expect(fs.existsSync(path.join(publicDir, video.poster))).toBe(true);
     }
@@ -266,7 +264,7 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(screen.queryByText(/\[Customer Name/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\[Example Review/i)).not.toBeInTheDocument();
 
-    // Exact top-to-bottom DOM order: gallery -> videos -> feedback -> personalizer
+    // Exact top-to-bottom DOM order: gallery -> feedback -> 3 long videos -> personalizer
     const videosSection = document.getElementById("story-videos");
     const feedbackSection = document.getElementById("customer-feedback");
     const personalizerForm = document.getElementById("personalizer");
@@ -276,23 +274,42 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     if (videosSection && feedbackSection && personalizerForm) {
       expect(
         Boolean(
-          videosSection.compareDocumentPosition(feedbackSection) &
+          feedbackSection.compareDocumentPosition(videosSection) &
             Node.DOCUMENT_POSITION_FOLLOWING,
         ),
       ).toBe(true);
       expect(
         Boolean(
-          feedbackSection.compareDocumentPosition(personalizerForm) &
+          videosSection.compareDocumentPosition(personalizerForm) &
             Node.DOCUMENT_POSITION_FOLLOWING,
         ),
       ).toBe(true);
     }
 
-    const videoButtons = screen.getAllByRole("button", { name: /^Play video:/i });
-    expect(videoButtons).toHaveLength(5);
-    if (videoButtons[0]) {
-      fireEvent.click(videoButtons[0]);
-      expect(screen.getByLabelText("Close video player")).toBeInTheDocument();
+    // 3 Long Videos: muted autoplay + exclusive Tap for Sound toggle
+    expect(screen.getByText(/SEE THE BOOK IN REAL LIFE \(3 FULL VIDEOS\)/i)).toBeInTheDocument();
+    expect(screen.getByText("Grandma's Full Tour")).toBeInTheDocument();
+    expect(screen.getByText("Coloring & Full Kit")).toBeInTheDocument();
+    expect(screen.getByText("Bedtime Magic")).toBeInTheDocument();
+    const soundButtons = screen.getAllByRole("button", { name: /^Unmute /i });
+    expect(soundButtons).toHaveLength(3);
+    if (soundButtons[0]) {
+      fireEvent.click(soundButtons[0]);
+      expect(screen.getByRole("button", { name: "Mute Grandma's Full Tour" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(screen.getByText("Sound On")).toBeInTheDocument();
     }
+    const secondSoundBtn = screen.getByRole("button", { name: "Unmute Coloring & Full Kit" });
+    fireEvent.click(secondSoundBtn);
+    expect(screen.getByRole("button", { name: "Mute Coloring & Full Kit" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Unmute Grandma's Full Tour" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 });

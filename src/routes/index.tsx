@@ -120,8 +120,8 @@ function ChristmasOfferPage() {
                 onSelectIndex={setGalleryIndex}
               />
 
-              <StoryVideoCarousel />
               <CustomerFeedbackSection />
+              <StoryVideoCarousel />
             </div>
 
             {/* Right Column: Buy Box + 3-Step Personalizer + CTA + Accordions */}
