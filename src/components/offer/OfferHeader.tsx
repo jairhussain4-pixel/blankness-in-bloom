@@ -1,11 +1,7 @@
 import { useState } from "react";
 import { Menu, Sparkles, X } from "lucide-react";
 
-interface OfferHeaderProps {
-  displayName: string;
-}
-
-export function OfferHeader({ displayName }: OfferHeaderProps) {
+export function OfferHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -18,12 +14,12 @@ export function OfferHeader({ displayName }: OfferHeaderProps) {
       </div>
 
       {/* Main Navigation Row */}
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Mobile menu button + Brand */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
           <button
             type="button"
-            className="lg:hidden p-2 -ml-2 text-[#1C4D34] hover:text-[#AA2022]"
+            className="lg:hidden p-2 -ml-1.5 text-[#1C4D34] hover:text-[#AA2022] shrink-0"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((v) => !v)}
@@ -33,12 +29,12 @@ export function OfferHeader({ displayName }: OfferHeaderProps) {
 
           <a
             href="#top"
-            className="flex items-center gap-2 shrink-0 text-[#1C4D34]"
-            aria-label="The Night Your Child Saved Christmas home"
+            className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-[#1C4D34]"
+            aria-label="Storybook Christmas home"
           >
-            <Sparkles className="w-5 h-5 text-[#C49634] shrink-0" aria-hidden="true" />
-            <span className="font-heading text-lg sm:text-xl leading-none">
-              The Night <span className="text-[#AA2022]">{displayName}</span> Saved Christmas
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#C49634] shrink-0" aria-hidden="true" />
+            <span className="font-heading text-base sm:text-xl leading-none truncate">
+              Storybook <span className="text-[#AA2022]">Christmas</span>
             </span>
           </a>
         </div>
@@ -72,10 +68,10 @@ export function OfferHeader({ displayName }: OfferHeaderProps) {
         </nav>
 
         {/* Right CTA quick anchor */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <a
             href="#personalizer"
-            className="inline-flex items-center justify-center px-3.5 py-2 rounded-md bg-[#AA2022] hover:bg-[#8E191B] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center px-3 sm:px-3.5 py-2 rounded-md bg-[#AA2022] hover:bg-[#8E191B] text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
           >
             Personalize — $17
           </a>

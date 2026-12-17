@@ -3,13 +3,16 @@ import path from "node:path";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { CustomerFeedbackSection } from "@/components/offer/CustomerFeedbackSection";
+import { OfferHeader } from "@/components/offer/OfferHeader";
 import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonialsFaqReviews";
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
+import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
 import {
   CHARACTERS,
+  CUSTOMER_FEEDBACK_PLACEHOLDERS,
   GALLERY_SLIDES,
-  HIGHLIGHT_REVIEW_PLACEHOLDER,
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
   STORY_VIDEOS,
@@ -58,7 +61,10 @@ function ClonedOfferHarness() {
 
   return (
     <>
+      <OfferHeader />
       <ProductGallery activeIndex={activeIndex} onSelectIndex={setActiveIndex} />
+      <StoryVideoCarousel />
+      <CustomerFeedbackSection />
       <ProductBuyBox
         nameValue={name}
         displayName={displayName}
@@ -246,12 +252,38 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       from: "Love, Nana",
     });
 
-    // Beige highlight review card + 5 vertical 9:16 video cards
-    expect(screen.getByLabelText("5 out of 5 stars")).toBeInTheDocument();
-    expect(
-      screen.getByText((content) => content.includes(HIGHLIGHT_REVIEW_PLACEHOLDER.quote)),
-    ).toBeInTheDocument();
-    expect(screen.getByText("[Customer Name, State]")).toBeInTheDocument();
+    // Header brand + 4 beige Customer Feedback cards + 5 vertical 9:16 video cards
+    expect(screen.getByLabelText("Storybook Christmas home")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("5 out of 5 stars")).toHaveLength(4);
+    expect(CUSTOMER_FEEDBACK_PLACEHOLDERS).toHaveLength(4);
+    for (const review of CUSTOMER_FEEDBACK_PLACEHOLDERS) {
+      expect(
+        screen.getByText((content) => content.includes(review.quote)),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("[Customer Name, State]")).toHaveLength(4);
+
+    // Exact top-to-bottom DOM order: gallery -> videos -> feedback -> personalizer
+    const videosSection = document.getElementById("story-videos");
+    const feedbackSection = document.getElementById("customer-feedback");
+    const personalizerForm = document.getElementById("personalizer");
+    expect(videosSection).not.toBeNull();
+    expect(feedbackSection).not.toBeNull();
+    expect(personalizerForm).not.toBeNull();
+    if (videosSection && feedbackSection && personalizerForm) {
+      expect(
+        Boolean(
+          videosSection.compareDocumentPosition(feedbackSection) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
+      expect(
+        Boolean(
+          feedbackSection.compareDocumentPosition(personalizerForm) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
+    }
 
     const videoButtons = screen.getAllByRole("button", { name: /^Play video:/i });
     expect(videoButtons).toHaveLength(5);

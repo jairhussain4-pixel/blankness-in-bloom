@@ -152,12 +152,39 @@ export interface StoryVideoItem {
   poster: string;
 }
 
-/* Placeholder review box — replace once verified customer orders arrive */
-export const HIGHLIGHT_REVIEW_PLACEHOLDER = {
-  quote:
-    "[Insert real customer review here — e.g., what their child or grandchild loved most about seeing their name in the story]",
-  author: "[Customer Name, State]",
-};
+export interface CustomerFeedbackItem {
+  id: string;
+  quote: string;
+  author: string;
+}
+
+/* Editable Customer Feedback placeholder slots — paste verified reviews directly here */
+export const CUSTOMER_FEEDBACK_PLACEHOLDERS: ReadonlyArray<CustomerFeedbackItem> = [
+  {
+    id: "review-1",
+    quote:
+      "[Example Review 1 — Insert real customer review here about what their child or grandchild loved most about seeing their name in the story.]",
+    author: "[Customer Name, State]",
+  },
+  {
+    id: "review-2",
+    quote:
+      "[Example Review 2 — Insert real customer review here about printing at home in 2 minutes, the illustrations, or bedtime reading.]",
+    author: "[Customer Name, State]",
+  },
+  {
+    id: "review-3",
+    quote:
+      "[Example Review 3 — Insert real customer review here about the matching coloring book bonus or Santa's Helper certificate.]",
+    author: "[Customer Name, State]",
+  },
+  {
+    id: "review-4",
+    quote:
+      "[Example Review 4 — Insert real customer review here from a grandparent, parent, aunt, or uncle gifting this personalized keepsake.]",
+    author: "[Customer Name, State]",
+  },
+];
 
 /* Drop video-1..5 MP4s & poster JPGs into public/videos/ using these exact filenames */
 export const STORY_VIDEOS: ReadonlyArray<StoryVideoItem> = [

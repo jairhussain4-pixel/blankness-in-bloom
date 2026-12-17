@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { CustomerFeedbackSection } from "@/components/offer/CustomerFeedbackSection";
 import { OfferFooter } from "@/components/offer/OfferFooter";
 import { OfferHeader } from "@/components/offer/OfferHeader";
 import { OfferMarquee } from "@/components/offer/OfferMarquee";
 import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonialsFaqReviews";
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
+import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
 import {
   INITIAL_FORM_STATE,
   WHOP_CHECKOUT_URL,
@@ -96,7 +98,7 @@ function ChristmasOfferPage() {
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#FBF5E6] text-[#2D2621]">
-      <OfferHeader displayName={displayName} />
+      <OfferHeader />
 
       <main id="MainContent" className="flex-1">
         {/* Top Marquee */}
@@ -105,11 +107,11 @@ function ChristmasOfferPage() {
         {/* 2-Column Product Hero Section (exact cloned grid & spacing) */}
         <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 items-start">
-            {/* Left Column: Mobile Header + Live Cover/Gallery */}
-            <div>
+            {/* Left Column: Mobile Header + 8-Slide Gallery + 5 Vertical Videos + Customer Feedback */}
+            <div className="min-w-0">
               <div className="md:hidden mb-3">
-                <h1 className="font-heading text-[24px] font-normal leading-snug text-[#1C4D34]">
-                  The Night {displayName} Saved Christmas — Personalized Christmas Storybook
+                <h1 className="font-heading text-[21px] font-normal leading-snug text-[#1C4D34]">
+                  The Night {displayName} Saved Christmas — Personalized Storybook Bundle
                 </h1>
               </div>
 
@@ -117,6 +119,9 @@ function ChristmasOfferPage() {
                 activeIndex={galleryIndex}
                 onSelectIndex={setGalleryIndex}
               />
+
+              <StoryVideoCarousel />
+              <CustomerFeedbackSection />
             </div>
 
             {/* Right Column: Buy Box + 3-Step Personalizer + CTA + Accordions */}

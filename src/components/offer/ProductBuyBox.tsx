@@ -5,17 +5,13 @@ import {
   Clock,
   Printer,
   ShieldCheck,
-  Star,
-  User,
   Users,
   Zap,
 } from "lucide-react";
-import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
 import {
   BENEFIT_BULLETS,
   CHARACTERS,
   FAMILY_LOVE_POINTS,
-  HIGHLIGHT_REVIEW_PLACEHOLDER,
   HOW_IT_WORKS_STEPS,
   INCLUDED_CARDS,
   PRODUCT_FEATURES,
@@ -88,7 +84,7 @@ export function ProductBuyBox({
     <div className="flex flex-col min-w-0">
       {/* Desktop Title & Subtitle */}
       <h1 className="hidden md:block font-heading text-[28px] lg:text-[34px] font-normal leading-tight text-[#1C4D34]">
-        The Night {displayName} Saved Christmas — Personalized Christmas Storybook
+        The Night {displayName} Saved Christmas — Personalized Storybook Bundle
       </h1>
 
       <p className="mt-2 text-base sm:text-[17px] leading-relaxed text-[#2D2621]">
@@ -320,39 +316,6 @@ export function ProductBuyBox({
           Instant PDF download · Print at home or read on a tablet · 15-day money-back guarantee
         </p>
       </form>
-
-      {/* Highlight Review Card (below main red CTA, above 5-video carousel) */}
-      <div className="mt-5 rounded-2xl bg-[#FDF6EC] border border-[#F0E4D0] p-5">
-        <div
-          className="flex items-center gap-1 mb-2.5 text-[#C49634]"
-          aria-label="5 out of 5 stars"
-        >
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <Star
-              key={idx}
-              className="w-4 h-4 fill-[#F4CD6E] text-[#C49634]"
-              aria-hidden="true"
-            />
-          ))}
-        </div>
-        <p className="text-sm sm:text-[15px] text-[#2D2621] italic leading-relaxed">
-          &ldquo;{HIGHLIGHT_REVIEW_PLACEHOLDER.quote}&rdquo;
-        </p>
-        <div className="mt-3.5 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="w-10 h-10 rounded-full bg-[#F0E4D0] border border-[#C49634]/40 flex items-center justify-center text-[#1C4D34] shrink-0"
-          >
-            <User className="w-5 h-5" />
-          </span>
-          <span className="text-sm font-bold text-[#2D2621]">
-            {HIGHLIGHT_REVIEW_PLACEHOLDER.author}
-          </span>
-        </div>
-      </div>
-
-      {/* Horizontal Swipeable Row of 5 Vertical 9:16 Video Cards */}
-      <StoryVideoCarousel />
 
       {/* 3 Short Benefit Bullets (exact cloned intro bullets spot) */}
       <ul className="mt-6 space-y-2.5 text-[15px] text-[#2D2621] mb-5">
