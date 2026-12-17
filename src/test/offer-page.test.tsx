@@ -143,10 +143,15 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
     }
 
-    expect(STORY_VIDEOS).toHaveLength(5);
-    expect(STORY_VIDEOS[0]?.src).toBe("/videos/video-1-grandma-book.mp4");
-    expect(STORY_VIDEOS[4]?.src).toBe("/videos/video-5-bedtime-reading.mp4");
+    expect(STORY_VIDEOS.map((v) => v.src)).toEqual([
+      "/videos/video-1-grandma-book.mp4",
+      "/videos/video-2-mom-full-bundle.mp4",
+      "/videos/video-3-dad-open-book.mp4",
+      "/videos/video-4-child-coloring.mp4",
+      "/videos/video-5-bedtime-reading.mp4",
+    ]);
     for (const video of STORY_VIDEOS) {
+      expect(fs.existsSync(path.join(publicDir, video.src))).toBe(true);
       expect(fs.existsSync(path.join(publicDir, video.poster))).toBe(true);
     }
 
