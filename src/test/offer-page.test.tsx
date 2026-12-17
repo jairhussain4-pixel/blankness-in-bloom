@@ -17,6 +17,7 @@ import {
   INCLUDED_CARDS,
   INITIAL_FORM_STATE,
   LONG_STORY_VIDEOS,
+  WHOP_CHECKOUT_URL,
   cleanChildName,
   loadBookState,
   sanitizeChildName,
@@ -234,9 +235,12 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       screen.getByAltText("Live cover preview: The Night Noah Saved Christmas"),
     ).toBeInTheDocument();
     expect(screen.getByText("e.g., Love, Grandma & Grandpa")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /Get Your Personalized Christmas Book — \$17/i }),
-    ).toBeInTheDocument();
+    const ctaLink = screen.getByRole("link", {
+      name: /Get Your Personalized Christmas Book — \$17/i,
+    });
+    expect(ctaLink).toBeInTheDocument();
+    expect(ctaLink).toHaveAttribute("href", "https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/");
+    expect(WHOP_CHECKOUT_URL).toBe("https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/");
 
     fireEvent.click(screen.getByRole("button", { name: /Select preview: Certificate/i }));
     expect(screen.getByText("8 / 8")).toBeInTheDocument();
@@ -276,9 +280,21 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
     ).toHaveAttribute("src", "/img/cover-girl-dark.jpg");
     expect(screen.getByText("Love, Nana")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /Get Sophia's Christmas Book — \$17/i }),
-    ).toBeInTheDocument();
+    const sopCtaLink = screen.getByRole("link", {
+      name: /Get Sophia's Christmas Book — \$17/i,
+    });
+    expect(sopCtaLink).toBeInTheDocument();
+    expect(sopCtaLink).toHaveAttribute("href", "https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/");
+    window.localStorage.removeItem("xmasBook");
+    fireEvent.click(sopCtaLink);
+    const savedRaw = window.localStorage.getItem("xmasBook");
+    expect(savedRaw).not.toBeNull();
+    expect(JSON.parse(savedRaw || "{}")).toMatchObject({
+      name: "Sophia",
+      char: "girl-dark",
+      variant: "girl-4",
+      from: "Love, Nana",
+    });
 
     // Live Dedication & Story Page 1 tabs update dynamically with child's name + chosen character
     fireEvent.click(screen.getByRole("tab", { name: "Dedication" }));
@@ -396,5 +412,27 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(screen.getByText("3 / 3")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("dialog"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("ensures fail-safe download page & Whop checkout links without silent Noah fallback", () => {
+    const downloadHtml = fs.readFileSync(path.resolve(process.cwd(), "public/download.html"), "utf8");
+    const previewHtml = fs.readFileSync(
+      path.resolve(process.cwd(), "public/personalizer-preview.html"),
+      "utf8",
+    );
+    const bookJs = fs.readFileSync(path.resolve(process.cwd(), "public/book.js"), "utf8");
+
+    expect(previewHtml).toContain("https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/");
+    expect(previewHtml).not.toContain("#whop-checkout");
+    expect(downloadHtml).toContain("Confirm or Edit Your Child's Details");
+    expect(downloadHtml).toContain(
+      "Enter your child's name and choose their character below to generate your 3 personalized PDFs",
+    );
+    expect(downloadHtml).toContain("Generating for:");
+    expect(downloadHtml).toContain("charsBoy");
+    expect(downloadHtml).toContain("charsGirl");
+    expect(bookJs).toContain('name: ""');
+    expect(bookJs).toContain("BOOK.variants");
+    expect(bookJs).toContain("slide-5-certificate-ready.jpg");
   });
 });

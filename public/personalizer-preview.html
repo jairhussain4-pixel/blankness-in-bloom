@@ -17,14 +17,14 @@
   <div class="chars" id="chars"></div>
   <label class="step" for="from"><span>3</span>Who is it from? <span class="muted" style="all:unset;font-weight:400;color:#6d6258;font-size:14px">(optional)</span></label>
   <input type="text" id="from" maxlength="60" placeholder="Love, Grandma & Grandpa">
-  <a class="cta" id="cta" href="#whop-checkout">Get Noah's Christmas Book — $17</a>
+  <a class="cta" id="cta" href="https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/">Get Noah's Christmas Book — $17</a>
   <div class="trust"><span>⚡ Instant PDF download</span><span>🖨️ Print at home or read on a tablet</span><span>↩️ 15-day money-back guarantee</span></div>
  </div>
 </div></div>
 <script src="book.js"></script>
 <script>
-/* ==== CONFIG: paste the Whop checkout link here ==== */
-const WHOP_CHECKOUT_URL = "#whop-checkout";
+/* ==== CONFIG: live Whop checkout link ($17 USD) ==== */
+const WHOP_CHECKOUT_URL = "https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/";
 const st = loadState();
 const $ = id => document.getElementById(id);
 $("name").value = st.name; $("from").value = st.from;

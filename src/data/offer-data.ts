@@ -1,5 +1,5 @@
-/* ==== CONFIG: paste the Whop checkout link here ==== */
-export const WHOP_CHECKOUT_URL = "#whop-checkout";
+/* ==== CONFIG: live Whop checkout link ($17 USD) ==== */
+export const WHOP_CHECKOUT_URL = "https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/";
 
 export type PdfCharacterKey = "boy-light" | "boy-dark" | "girl-light" | "girl-dark";
 

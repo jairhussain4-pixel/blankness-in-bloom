@@ -2,48 +2,139 @@
 <title>Download Your Christmas Book</title><link rel="stylesheet" href="style.css"></head><body>
 <div class="bar">Thank you for your order! Your files are generated right here in your browser, in seconds.</div>
 <div class="wrap">
-<h1 id="hello">Noah's Christmas Book Is Ready!</h1>
-<p class="sub">Check the details below, then tap each button to download your 3 PDFs. You can change the name to make another copy for a brother, sister or cousin.</p>
+<h1 id="hello">Your Christmas Book Download</h1>
+<p class="sub">Confirm your child's details below, then tap each button to download your 3 personalized US Letter PDFs. You can change the name anytime to make another copy for a sibling or cousin.</p>
 <div class="grid">
  <div class="card">
+  <h2 class="card-title">Confirm or Edit Your Child's Details</h2>
   <label class="step" for="name"><span>1</span>Child's name</label>
-  <input type="text" id="name" maxlength="18" autocomplete="off">
+  <input type="text" id="name" maxlength="18" autocomplete="off" required placeholder="e.g., Noah">
   <label class="step"><span>2</span>Character</label>
-  <div class="chars" id="chars"></div>
+  <p class="char-group-label">Boy</p>
+  <div class="chars" id="charsBoy"></div>
+  <p class="char-group-label">Girl</p>
+  <div class="chars" id="charsGirl"></div>
   <label class="step" for="from"><span>3</span>Who is it from? <span class="opt">(optional)</span></label>
-  <input type="text" id="from" maxlength="60">
+  <input type="text" id="from" maxlength="60" placeholder="e.g., Love, Grandma &amp; Grandpa">
+
+  <div class="prompt-box" id="namePrompt" hidden>Enter your child's name and choose their character below to generate your 3 personalized PDFs.</div>
+  <div class="gen-pill empty" id="generatingFor" aria-live="polite">Waiting for child's name</div>
+
   <div class="btns">
-   <button class="dl a" data-kind="storybook">📖<span>Download Illustrated Storybook PDF<small>9 full-color pages · US Letter</small></span></button>
-   <button class="dl b" data-kind="coloring">🖍️<span>Download Coloring Book PDF<small>8 black-and-white pages to color</small></span></button>
-   <button class="dl c" data-kind="certificate">🏅<span>Download Santa's Helper Certificate PDF<small>1 page · ready to frame</small></span></button>
+   <button class="dl a" data-kind="storybook" disabled>📖<span>Download Illustrated Storybook PDF<small>9 full-color pages · US Letter</small></span></button>
+   <button class="dl b" data-kind="coloring" disabled>🖍️<span>Download Coloring Book PDF<small>8 black-and-white pages to color</small></span></button>
+   <button class="dl c" data-kind="certificate" disabled>🏅<span>Download Santa's Helper Certificate PDF<small>1 page · ready to frame</small></span></button>
   </div>
   <p class="muted" id="status" aria-live="polite"></p>
   <p class="muted"><b>Printing tips:</b> US Letter (8.5×11"), "Fit to page", color for the storybook. On a phone or tablet the PDF opens to read tonight, no printer needed.</p>
   <p class="muted">Need help? Just reply to your Whop receipt email.</p>
  </div>
- <div class="cv"><div class="cover" id="cover"><div class="t"><div class="t1">The Night</div><div class="nm" id="cName">Noah</div><div class="t2">Saved Christmas</div></div></div></div>
+ <div class="cv"><div class="cover" id="cover"><div class="t"><div class="t1">The Night</div><div class="nm" id="cName">Your Child</div><div class="t2">Saved Christmas</div></div></div></div>
 </div></div>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="book.js"></script>
 <script>
-const st = loadState(); const $ = id => document.getElementById(id);
-$("name").value = st.name; $("from").value = st.from;
-const chars = $("chars");
-Object.keys(BOOK.chars).forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.title = BOOK.chars[k].label; b.setAttribute("aria-label", BOOK.chars[k].label); b.innerHTML = '<img src="img/thumb-' + k + '.jpg" alt="">'; b.onclick = () => { st.char = k; render(); }; chars.appendChild(b); });
+const st = loadState();
+const $ = id => document.getElementById(id);
+$("name").value = sanitizeName(st.name);
+$("from").value = cleanFrom(st.from);
+
+const charsBoy = $("charsBoy");
+const charsGirl = $("charsGirl");
+const dlButtons = Array.from(document.querySelectorAll(".dl"));
+let busyDownloading = false;
+
+BOOK.variants.forEach(v => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.v = v.key;
+  b.title = (v.gender === "boy" ? "Boy · " : "Girl · ") + v.label;
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = '<img src="img/' + v.thumb + '" alt="' + v.label + '">';
+  b.onclick = () => {
+    st.variant = v.key;
+    st.char = v.pdfChar;
+    render();
+  };
+  (v.gender === "boy" ? charsBoy : charsGirl).appendChild(b);
+});
+
 function render() {
-  st.name = $("name").value; st.from = $("from").value; const n = cleanName(st.name);
-  $("hello").textContent = n + "'s Christmas Book Is Ready!"; $("cName").textContent = n;
-  $("cName").style.fontSize = n.length > 9 ? "clamp(26px," + Math.max(5, 9 - (n.length - 9) * 0.45) + "cqw,84px)" : "";
+  const clean = sanitizeName($("name").value);
+  st.name = clean;
+  st.from = $("from").value;
+  const variant = findVariant(st.variant) || variantForPdfChar(st.char);
+  st.variant = variant.key;
+  st.char = variant.pdfChar;
+
+  const hasName = clean.length > 0;
+  $("namePrompt").hidden = hasName;
+
+  const genPill = $("generatingFor");
+  if (hasName) {
+    genPill.classList.remove("empty");
+    genPill.textContent = "Generating for: " + clean;
+    $("hello").textContent = clean + "'s Christmas Book Is Ready!";
+    $("cName").textContent = clean;
+  } else {
+    genPill.classList.add("empty");
+    genPill.textContent = "Enter child's name above to unlock your PDFs";
+    $("hello").textContent = "Your Christmas Book Download";
+    $("cName").textContent = "Your Child";
+  }
+
+  const previewName = $("cName").textContent;
+  $("cName").style.fontSize = previewName.length > 9
+    ? "clamp(24px," + Math.max(4.5, 9 - (previewName.length - 9) * 0.45) + "cqw,84px)"
+    : "";
   $("cover").style.backgroundImage = "url(img/cover-" + st.char + ".jpg)";
-  chars.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === st.char));
+
+  document.querySelectorAll("#charsBoy button, #charsGirl button").forEach(b => {
+    const active = b.dataset.v === st.variant;
+    b.classList.toggle("on", active);
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  if (!busyDownloading) {
+    dlButtons.forEach(btn => { btn.disabled = !hasName; });
+  }
   saveState(st);
 }
-$("name").addEventListener("input", render); $("from").addEventListener("input", render);
-document.querySelectorAll(".dl").forEach(btn => btn.onclick = async () => {
-  const kind = btn.dataset.kind; btn.disabled = true; $("status").textContent = "Creating your PDF… (a few seconds)";
-  try { const doc = await BookPDF.build(kind, st); doc.save(BookPDF.fileName(kind, st)); $("status").textContent = "Done! Check your downloads folder."; }
-  catch (e) { console.error(e); $("status").textContent = "Something went wrong. Please refresh and try again."; }
-  btn.disabled = false;
+
+$("name").addEventListener("input", render);
+$("from").addEventListener("input", render);
+
+dlButtons.forEach(btn => {
+  btn.onclick = async () => {
+    const clean = sanitizeName($("name").value);
+    if (!clean) {
+      render();
+      $("name").focus();
+      return;
+    }
+    st.name = clean;
+    st.from = cleanFrom($("from").value);
+    saveState(st);
+
+    const kind = btn.dataset.kind;
+    busyDownloading = true;
+    dlButtons.forEach(b => { b.disabled = true; });
+    btn.classList.add("busy");
+    $("status").textContent = "Generating " + clean + "'s PDF… (just a second)";
+    try {
+      const doc = await BookPDF.build(kind, st);
+      doc.save(BookPDF.fileName(kind, st));
+      $("status").textContent = "Downloaded " + BookPDF.fileName(kind, st) + "! Check your downloads folder.";
+    } catch (e) {
+      console.error(e);
+      $("status").textContent = "Something went wrong. Please refresh and try again.";
+    } finally {
+      busyDownloading = false;
+      btn.classList.remove("busy");
+      render();
+    }
+  };
 });
+
 render();
 </script></body></html>
