@@ -22,6 +22,7 @@ import {
 interface ProductBuyBoxProps {
   nameValue: string;
   displayName: string;
+  hasCustomName: boolean;
   charKey: CharacterKey;
   fromValue: string;
   onNameChange: (value: string) => void;
@@ -52,6 +53,7 @@ function FeatureIcon({ id }: { id: string }) {
 export function ProductBuyBox({
   nameValue,
   displayName,
+  hasCustomName,
   charKey,
   fromValue,
   onNameChange,
@@ -59,6 +61,13 @@ export function ProductBuyBox({
   onFromChange,
   onCheckoutClick,
 }: ProductBuyBoxProps) {
+  const selectedChar = CHARACTERS.find((c) => c.key === charKey) ?? CHARACTERS[0];
+  const trimmedFrom = fromValue.trim();
+  const isLongName = displayName.length > 9;
+  const ctaLabel = hasCustomName
+    ? `Get ${displayName}'s Christmas Book — $17`
+    : "Get Your Personalized Christmas Book — $17";
+
   return (
     <div className="flex flex-col">
       {/* Desktop Title & Subtitle */}
@@ -119,10 +128,10 @@ export function ProductBuyBox({
             maxLength={18}
             autoComplete="off"
             enterKeyHint="next"
-            placeholder="e.g. Noah"
+            placeholder="e.g., Noah"
             value={nameValue}
             onChange={(e) => onNameChange(e.target.value)}
-            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] focus:outline-none focus:border-[#C49634]"
+            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] placeholder:text-[#9c8f82] focus:outline-none focus:border-[#C49634]"
           />
         </div>
 
@@ -131,9 +140,9 @@ export function ProductBuyBox({
             <span className="inline-grid place-items-center w-6 h-6 rounded-full bg-[#AA2022] text-white text-xs font-bold mr-2 shrink-0">
               2
             </span>
-            Pick the character that looks most like them
+            Choose who looks most like your child or grandchild
           </legend>
-          <div id="chars" className="grid grid-cols-4 gap-2.5">
+          <div id="chars" className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
             {CHARACTERS.map((char) => {
               const isSelected = charKey === char.key;
               return (
@@ -144,19 +153,36 @@ export function ProductBuyBox({
                   title={char.label}
                   aria-label={char.label}
                   aria-pressed={isSelected}
-                  className={`aspect-square rounded-[12px] overflow-hidden border-[3px] transition-all cursor-pointer p-0 bg-white ${
+                  className={`relative flex flex-col rounded-[12px] overflow-hidden border-[3px] transition-all cursor-pointer p-0 bg-white ${
                     isSelected
-                      ? "border-[#AA2022] ring-[3px] ring-[#F4CD6E]"
+                      ? "border-[#AA2022] ring-[3px] ring-[#F4CD6E] bg-[#fffaf0]"
                       : "border-[#ead9b5] hover:border-[#C49634]"
                   }`}
                 >
-                  <img
-                    src={char.thumb}
-                    alt={char.label}
-                    width={160}
-                    height={160}
-                    className="w-full h-full object-cover block"
-                  />
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-[#AA2022] text-white shadow flex items-center justify-center"
+                    >
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </span>
+                  )}
+                  <div className="w-full aspect-square overflow-hidden bg-[#0c1834]">
+                    <img
+                      src={char.thumb}
+                      alt={char.shortLabel}
+                      width={160}
+                      height={160}
+                      className="w-full h-full object-cover object-top scale-[1.35] origin-[35%_0%] block"
+                    />
+                  </div>
+                  <span
+                    className={`w-full py-1 px-0.5 text-[10px] sm:text-xs font-bold text-center leading-tight whitespace-nowrap ${
+                      isSelected ? "bg-[#AA2022] text-white" : "bg-[#FBF5E6] text-[#2D2621]"
+                    }`}
+                  >
+                    {char.shortLabel}
+                  </span>
                 </button>
               );
             })}
@@ -180,11 +206,54 @@ export function ProductBuyBox({
             name="dedicationFrom"
             maxLength={60}
             enterKeyHint="done"
-            placeholder="Love, Grandma & Grandpa"
+            placeholder="e.g., Love, Grandma & Grandpa or Mom & Dad"
             value={fromValue}
             onChange={(e) => onFromChange(e.target.value)}
-            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] focus:outline-none focus:border-[#C49634]"
+            className="w-full text-base sm:text-lg px-3.5 py-2.5 border-2 border-[#e0cfa8] rounded-[10px] bg-[#fffdf7] text-[#2D2621] placeholder:text-[#9c8f82] focus:outline-none focus:border-[#C49634]"
           />
+        </div>
+
+        {/* Live Book Cover Preview inside card (right above CTA) */}
+        <div
+          aria-live="polite"
+          className="mt-4 rounded-xl border border-[#ead9b5] bg-[#FBF5E6]/85 p-3 sm:p-3.5"
+        >
+          <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C4D34] mb-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#1C4D34]" aria-hidden="true" />
+            <span>Live Preview — updates as you type</span>
+          </div>
+
+          {selectedChar && (
+            <div className="w-[156px] sm:w-[172px] mx-auto xmas-cover-wrap">
+              <div className="xmas-cover xmas-cover-compact">
+                <img
+                  src={selectedChar.cover}
+                  alt={`Live cover preview: The Night ${displayName} Saved Christmas`}
+                  width={360}
+                  height={480}
+                  className="w-full h-full object-cover block"
+                />
+                <div className="xmas-cover-title">
+                  <span className="block xmas-cover-t1">The Night </span>
+                  <span
+                    className={`block xmas-cover-nm ${isLongName ? "xmas-cover-nm-long" : ""}`}
+                  >
+                    {displayName}
+                  </span>
+                  <span className="block xmas-cover-t2"> Saved Christmas</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <p className="mt-2.5 text-center text-xs sm:text-[13px] text-[#5b5045] break-words">
+            <span className="font-bold text-[#1C4D34]">Dedication:</span>{" "}
+            {trimmedFrom.length > 0 ? (
+              <span className="text-[#2D2621] italic">{trimmedFrom}</span>
+            ) : (
+              <span className="text-[#8b7e72] italic">e.g., Love, Grandma &amp; Grandpa</span>
+            )}
+          </p>
         </div>
 
         {/* Primary CTA Button (#AA2022, full width) */}
@@ -200,7 +269,7 @@ export function ProductBuyBox({
           }}
           className="mt-4 block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base sm:text-lg py-3.5 px-5 shadow-[0_5px_0_#7A1517] active:translate-y-0.5 transition-all no-underline"
         >
-          Get {displayName}&apos;s Christmas Book — $17
+          {ctaLabel}
         </a>
 
         {/* Trust row under CTA */}

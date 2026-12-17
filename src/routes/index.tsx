@@ -7,10 +7,11 @@ import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonial
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
 import {
-  BOOK_DEFAULTS,
+  INITIAL_FORM_STATE,
   WHOP_CHECKOUT_URL,
   cleanChildName,
   loadBookState,
+  sanitizeChildName,
   saveBookState,
   type BookState,
   type CharacterKey,
@@ -38,13 +39,14 @@ export const Route = createFileRoute("/")({
 });
 
 function ChristmasOfferPage() {
-  const [bookState, setBookState] = useState<BookState>(BOOK_DEFAULTS);
+  const [bookState, setBookState] = useState<BookState>(INITIAL_FORM_STATE);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
   useEffect(() => {
     setBookState(loadBookState());
   }, []);
 
+  const hasEnteredName = sanitizeChildName(bookState.name).length > 0;
   const displayName = cleanChildName(bookState.name);
 
   const updateBookState = (patch: Partial<BookState>) => {
@@ -70,8 +72,6 @@ function ChristmasOfferPage() {
   const handlePersist = () => {
     saveBookState(bookState);
   };
-
-  const hasEnteredName = bookState.name.trim().length > 0;
 
   const handleStickyMobileClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!hasEnteredName) {
@@ -121,6 +121,7 @@ function ChristmasOfferPage() {
             <ProductBuyBox
               nameValue={bookState.name}
               displayName={displayName}
+              hasCustomName={hasEnteredName}
               charKey={bookState.char}
               fromValue={bookState.from}
               onNameChange={handleNameChange}
@@ -145,9 +146,11 @@ function ChristmasOfferPage() {
         <a
           href={hasEnteredName ? WHOP_CHECKOUT_URL : "#personalizer"}
           onClick={handleStickyMobileClick}
-          className="block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base py-3 px-4 shadow-[0_4px_0_#7A1517] no-underline"
+          className="block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-sm sm:text-base py-3 px-4 shadow-[0_4px_0_#7A1517] no-underline"
         >
-          Get {displayName}&apos;s Book — $17
+          {hasEnteredName
+            ? `Get ${displayName}'s Christmas Book — $17`
+            : "Get Your Personalized Christmas Book — $17"}
         </a>
       </div>
     </div>

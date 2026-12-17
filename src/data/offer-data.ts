@@ -25,8 +25,15 @@ export const BOOK_DEFAULTS: BookState = {
   from: "Love, Grandma & Grandpa",
 };
 
+export const INITIAL_FORM_STATE: BookState = {
+  name: "",
+  char: "boy-light",
+  from: "",
+};
+
 export const CHARACTERS: ReadonlyArray<{
   key: CharacterKey;
+  shortLabel: string;
   label: string;
   thumb: string;
   cover: string;
@@ -34,6 +41,7 @@ export const CHARACTERS: ReadonlyArray<{
 }> = [
   {
     key: "boy-light",
+    shortLabel: "Boy · Light",
     label: "Boy · light skin, sandy-brown hair",
     thumb: "/img/thumb-boy-light.jpg",
     cover: "/img/cover-boy-light.jpg",
@@ -41,6 +49,7 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "boy-dark",
+    shortLabel: "Boy · Brown",
     label: "Boy · brown skin, dark curly hair",
     thumb: "/img/thumb-boy-dark.jpg",
     cover: "/img/cover-boy-dark.jpg",
@@ -48,6 +57,7 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "girl-light",
+    shortLabel: "Girl · Light",
     label: "Girl · light skin, golden-brown hair",
     thumb: "/img/thumb-girl-light.jpg",
     cover: "/img/cover-girl-light.jpg",
@@ -55,6 +65,7 @@ export const CHARACTERS: ReadonlyArray<{
   },
   {
     key: "girl-dark",
+    shortLabel: "Girl · Brown",
     label: "Girl · brown skin, dark curly hair",
     thumb: "/img/thumb-girl-dark.jpg",
     cover: "/img/cover-girl-dark.jpg",
@@ -235,14 +246,17 @@ declare global {
   }
 }
 
-export function cleanChildName(raw: string): string {
-  if (typeof window !== "undefined" && window.cleanName) return window.cleanName(raw);
-  const cleaned = raw
+export function sanitizeChildName(raw: string): string {
+  return raw
     .replace(/[^\p{L}\p{M}' .-]/gu, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 18);
-  return cleaned || BOOK_DEFAULTS.name;
+}
+
+export function cleanChildName(raw: string): string {
+  if (typeof window !== "undefined" && window.cleanName) return window.cleanName(raw);
+  return sanitizeChildName(raw) || BOOK_DEFAULTS.name;
 }
 
 export function isCharacterKey(value: string | null): value is CharacterKey {
@@ -255,15 +269,7 @@ export function isCharacterKey(value: string | null): value is CharacterKey {
 }
 
 export function loadBookState(): BookState {
-  if (typeof window !== "undefined" && window.loadState) {
-    const loaded = window.loadState();
-    return {
-      name: typeof loaded.name === "string" ? loaded.name : BOOK_DEFAULTS.name,
-      char: isCharacterKey(loaded.char) ? loaded.char : BOOK_DEFAULTS.char,
-      from: typeof loaded.from === "string" ? loaded.from : BOOK_DEFAULTS.from,
-    };
-  }
-  const state: BookState = { ...BOOK_DEFAULTS };
+  const state: BookState = { ...INITIAL_FORM_STATE };
   if (typeof window === "undefined") return state;
   try {
     const raw = window.localStorage.getItem("xmasBook");
@@ -277,6 +283,13 @@ export function loadBookState(): BookState {
         if ("from" in parsed && typeof parsed.from === "string") state.from = parsed.from;
       }
     }
+    const q = new URLSearchParams(window.location.search);
+    const qName = q.get("name");
+    const qChar = q.get("char");
+    const qFrom = q.get("from");
+    if (qName !== null) state.name = qName;
+    if (isCharacterKey(qChar)) state.char = qChar;
+    if (qFrom !== null) state.from = qFrom;
   } catch {
     // Ignore storage errors
   }

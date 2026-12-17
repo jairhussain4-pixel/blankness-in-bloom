@@ -7,12 +7,13 @@ import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonial
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
 import {
-  BOOK_DEFAULTS,
   CHARACTERS,
   GALLERY_SLIDES,
   INCLUDED_CARDS,
+  INITIAL_FORM_STATE,
   cleanChildName,
   loadBookState,
+  sanitizeChildName,
   saveBookState,
 } from "@/data/offer-data";
 
@@ -46,10 +47,11 @@ function installMemoryStorage() {
 }
 
 function ClonedOfferHarness() {
-  const [name, setName] = React.useState(BOOK_DEFAULTS.name);
-  const [char, setChar] = React.useState(BOOK_DEFAULTS.char);
-  const [from, setFrom] = React.useState(BOOK_DEFAULTS.from);
+  const [name, setName] = React.useState(INITIAL_FORM_STATE.name);
+  const [char, setChar] = React.useState(INITIAL_FORM_STATE.char);
+  const [from, setFrom] = React.useState(INITIAL_FORM_STATE.from);
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const hasCustomName = sanitizeChildName(name).length > 0;
   const displayName = cleanChildName(name);
 
   return (
@@ -58,6 +60,7 @@ function ClonedOfferHarness() {
       <ProductBuyBox
         nameValue={name}
         displayName={displayName}
+        hasCustomName={hasCustomName}
         charKey={char}
         fromValue={from}
         onNameChange={(val) => {
@@ -117,13 +120,38 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     expect(INCLUDED_CARDS[2]?.image).toBe("/img/slide-5-certificate-ready.jpg");
   });
 
-  it("renders 8 gallery slides, supports thumbnail clicks + swipe, and updates CTA + localStorage", () => {
+  it("starts inputs empty with placeholders, shows live preview + short labels, and updates CTA + localStorage", () => {
     render(<ClonedOfferHarness />);
 
     expect(screen.getByText("1 / 8")).toBeInTheDocument();
     expect(screen.getByText("$47")).toBeInTheDocument();
     expect(screen.getByText("$17")).toBeInTheDocument();
     expect(screen.getByText(/Includes 2 Free Bonuses/i)).toBeInTheDocument();
+
+    // Step 1 and Step 3 start empty with clear placeholders
+    const nameInput = screen.getByLabelText(/Child's name/i);
+    const fromInput = screen.getByLabelText(/Who is it from\?/i);
+    expect(nameInput).toHaveValue("");
+    expect(nameInput).toHaveAttribute("placeholder", "e.g., Noah");
+    expect(fromInput).toHaveValue("");
+    expect(fromInput).toHaveAttribute("placeholder", "e.g., Love, Grandma & Grandpa or Mom & Dad");
+
+    // Step 2 heading + 4 short labels + Live Preview example + initial CTA
+    expect(
+      screen.getByText("Choose who looks most like your child or grandchild"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Boy · Light")).toBeInTheDocument();
+    expect(screen.getByText("Boy · Brown")).toBeInTheDocument();
+    expect(screen.getByText("Girl · Light")).toBeInTheDocument();
+    expect(screen.getByText("Girl · Brown")).toBeInTheDocument();
+    expect(screen.getByText(/Live Preview — updates as you type/i)).toBeInTheDocument();
+    expect(
+      screen.getByAltText("Live cover preview: The Night Noah Saved Christmas"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("e.g., Love, Grandma & Grandpa")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Get Your Personalized Christmas Book — \$17/i }),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Select preview: Certificate/i }));
     expect(screen.getByText("8 / 8")).toBeInTheDocument();
@@ -147,12 +175,22 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
     }
     expect(screen.getByText("8 / 8")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Child's name/i), { target: { value: "Sophia" } });
+    // Typing updates live cover preview, dedication, CTA, and localStorage
+    fireEvent.change(nameInput, { target: { value: "Sophia" } });
     fireEvent.click(screen.getByRole("button", { name: /Girl · light skin, golden-brown hair/i }));
+    fireEvent.change(fromInput, { target: { value: "Love, Nana" } });
 
+    expect(
+      screen.getByAltText("Live cover preview: The Night Sophia Saved Christmas"),
+    ).toHaveAttribute("src", "/img/cover-girl-light.jpg");
+    expect(screen.getByText("Love, Nana")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Get Sophia's Christmas Book — \$17/i }),
     ).toBeInTheDocument();
-    expect(loadBookState()).toMatchObject({ name: "Sophia", char: "girl-light" });
+    expect(loadBookState()).toMatchObject({
+      name: "Sophia",
+      char: "girl-light",
+      from: "Love, Nana",
+    });
   });
 });
