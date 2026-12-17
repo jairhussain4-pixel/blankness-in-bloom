@@ -1,0 +1,42 @@
+
+@font-face{font-family:Berk;src:url(fonts/BerkshireSwash-Regular.ttf)}
+@font-face{font-family:Andika;src:url(fonts/Andika-Regular.ttf)}
+@font-face{font-family:Andika;font-weight:700;src:url(fonts/Andika-Bold.ttf)}
+@font-face{font-family:Vibes;src:url(fonts/GreatVibes-Regular.ttf)}
+:root{--cream:#fbf5e6;--green:#1c4d34;--red:#aa2022;--gold:#c49634;--ink:#2d2621}
+*{box-sizing:border-box}body{margin:0;font-family:Andika,system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+.bar{background:var(--green);color:#fff;text-align:center;font-size:14px;padding:9px 12px}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+h1{font-family:Berk,serif;color:var(--green);font-weight:400;font-size:clamp(28px,4vw,42px);line-height:1.15;margin:8px 0 10px}
+.sub{font-size:17px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #ead9b5;border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(60,40,10,.07)}
+label.step{display:block;font-weight:700;color:var(--green);margin:14px 0 6px;font-size:16px}
+label.step span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;margin-right:6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid #e0cfa8;border-radius:10px;background:#fffdf7}
+input[type=text]:focus{outline:none;border-color:var(--gold)}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chars button{padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
+.chars button img{width:100%;height:100%;object-fit:cover;display:block}
+.chars button.on{border-color:var(--red);box-shadow:0 0 0 3px #f4cd6e}
+.cta{display:block;width:100%;text-align:center;background:var(--red);color:#fff;font-weight:700;font-size:20px;padding:16px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;margin-top:18px;box-shadow:0 6px 0 #7a1517}
+.cta:active{transform:translateY(2px);box-shadow:0 4px 0 #7a1517}
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:13.5px;color:#5b5045;margin-top:12px}
+.cover{position:relative;aspect-ratio:3/4;border-radius:10px 16px 16px 10px;overflow:hidden;box-shadow:-6px 0 0 #8a1b1d,0 14px 30px rgba(0,0,0,.25);background:#0c1834 center/cover no-repeat}
+.cover::before{content:"";position:absolute;inset:0 0 auto 0;height:36%;background:linear-gradient(rgba(12,24,52,.45),rgba(12,24,52,0))}
+.cover .t{position:absolute;top:4.5%;left:0;right:0;text-align:center;font-family:Berk,serif;color:#fff;text-shadow:2px 3px 0 #0c1834;line-height:1.05}
+.cover .t1{font-size:clamp(20px,4.2cqw,40px)}.cover .nm{color:#f4cd6e;font-size:clamp(34px,9cqw,84px);white-space:nowrap}.cover .t2{font-size:clamp(22px,4.6cqw,44px)}
+.cv{container-type:inline-size}
+.tabs{display:flex;gap:8px;margin:0 0 12px}.tabs button{flex:1;font:inherit;font-weight:700;padding:9px;border-radius:999px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer}.tabs button.on{background:var(--green);color:#fff}
+.page{background:var(--cream);border-radius:12px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.page img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;border-bottom:4px solid var(--gold)}
+.page h3{font-family:Berk,serif;font-weight:400;color:var(--red);text-align:center;margin:14px 0 6px;font-size:24px}
+.page p{text-align:center;font-size:17px;line-height:1.55;margin:0 22px 22px}
+.muted{color:#6d6258;font-size:14px}
+.btns{display:grid;gap:12px;margin-top:18px}
+.dl{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-weight:700;font-size:18px;padding:15px 16px;border-radius:12px;border:0;cursor:pointer;color:#fff;text-align:left}
+.dl small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.dl.a{background:var(--red)}.dl.b{background:var(--green)}.dl.c{background:#9a6b12}
+.dl[disabled]{opacity:.6;cursor:wait}
+label.step span.opt{all:unset;font-weight:400;color:#6d6258;font-size:14px}

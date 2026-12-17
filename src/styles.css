@@ -1,46 +1,46 @@
 /*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Tailwind v4 entry + Christmas Storybook offer theme
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 @font-face {
-  font-family: "Work Sans";
+  font-family: "Berkshire Swash";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/worksans_n4.b7973b3d07d0ace13de1b1bea9c45759cdbe12cf.woff2") format("woff2");
+  src: url("/fonts/BerkshireSwash-Regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "Work Sans";
-  font-style: italic;
+  font-family: "Andika";
+  font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/worksans_i4.16ff51e3e71fc1d09ff97b9ff9ccacbeeb384ec4.woff2") format("woff2");
+  src: url("/fonts/Andika-Regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "Work Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/worksans_n6.75811c3bd5161ea6e3ceb2d48ca889388f9bd5fe.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Work Sans";
+  font-family: "Andika";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/worksans_n7.e2cf5bd8f2c7e9d30c030f9ea8eafc69f5a92f7b.woff2") format("woff2");
+  src: url("/fonts/Andika-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/GreatVibes-Regular.ttf") format("truetype");
 }
 
 @theme inline {
-  --font-sans: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Andika", system-ui, -apple-system, sans-serif;
+  --font-heading: "Berkshire Swash", Georgia, serif;
+  --font-script: "Great Vibes", Georgia, cursive;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -49,8 +49,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -59,43 +57,37 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.01 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.01 260);
-  --primary: oklch(0.66 0.23 352);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0.005 260);
-  --secondary-foreground: oklch(0.2 0.01 260);
-  --muted: oklch(0.96 0.005 260);
-  --muted-foreground: oklch(0.49 0.01 260);
-  --accent: oklch(0.96 0.03 352);
-  --accent-foreground: oklch(0.55 0.21 352);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.91 0.005 260);
-  --input: oklch(0.91 0.005 260);
-  --ring: oklch(0.66 0.23 352);
+  --radius: 0.75rem;
+  --background: #fbf5e6;
+  --foreground: #2d2621;
+  --card: #ffffff;
+  --card-foreground: #2d2621;
+  --primary: #aa2022;
+  --primary-foreground: #ffffff;
+  --secondary: #1c4d34;
+  --secondary-foreground: #ffffff;
+  --muted: #f3e9d2;
+  --muted-foreground: #5b5045;
+  --accent: #f4cd6e;
+  --accent-foreground: #2d2621;
+  --border: #ead9b5;
+  --input: #e0cfa8;
+  --ring: #c49634;
 }
 
 @layer base {
   html,
   body {
     scroll-behavior: smooth;
-    font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #1f2021;
+    font-family: "Andika", system-ui, -apple-system, sans-serif;
+    background-color: #fbf5e6;
+    color: #2d2621;
   }
 
   * {
@@ -103,50 +95,95 @@
   }
 }
 
-@keyframes offer-marquee-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(calc(-100% - 2rem));
-  }
+.font-heading {
+  font-family: "Berkshire Swash", Georgia, serif;
 }
 
-.offer-marquee-track {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: space-around;
-  gap: 2rem;
-  min-width: 100%;
-  animation: offer-marquee-scroll 22s linear infinite;
+.font-script {
+  font-family: "Great Vibes", Georgia, cursive;
 }
 
-.offer-marquee:hover .offer-marquee-track {
-  animation-play-state: paused;
+.xmas-cover-wrap {
+  container-type: inline-size;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .offer-marquee-track {
-    animation-play-state: paused;
-  }
+.xmas-cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px 16px 16px 10px;
+  overflow: hidden;
+  box-shadow:
+    -6px 0 0 #8a1b1d,
+    0 14px 30px rgba(0, 0, 0, 0.22);
+  background-color: #0c1834;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
-.offer-accordion summary {
+.xmas-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 38%;
+  background: linear-gradient(rgba(12, 24, 52, 0.48), rgba(12, 24, 52, 0));
+  z-index: 1;
+  pointer-events: none;
+}
+
+.xmas-cover-title {
+  position: absolute;
+  top: 4.5%;
+  left: 4%;
+  right: 4%;
+  z-index: 2;
+  text-align: center;
+  font-family: "Berkshire Swash", Georgia, serif;
+  color: #ffffff;
+  text-shadow: 2px 3px 0 #0c1834;
+  line-height: 1.05;
+  pointer-events: none;
+}
+
+.xmas-cover-t1 {
+  font-size: clamp(20px, 4.2cqw, 40px);
+}
+
+.xmas-cover-nm {
+  color: #f4cd6e;
+  font-size: clamp(34px, 9cqw, 84px);
+  white-space: nowrap;
+}
+
+.xmas-cover-t2 {
+  font-size: clamp(22px, 4.6cqw, 44px);
+}
+
+.xmas-cta {
+  background-color: #aa2022;
+  color: #ffffff;
+  box-shadow: 0 5px 0 #7a1517;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.xmas-cta:hover {
+  background-color: #93191b;
+}
+
+.xmas-cta:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #7a1517;
+}
+
+.xmas-accordion summary {
   list-style: none;
   cursor: pointer;
 }
 
-.offer-accordion summary::-webkit-details-marker,
-.offer-accordion summary::marker {
-  display: none;
-}
-
-.offer-scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.offer-scrollbar-hide::-webkit-scrollbar {
+.xmas-accordion summary::-webkit-details-marker,
+.xmas-accordion summary::marker {
   display: none;
 }

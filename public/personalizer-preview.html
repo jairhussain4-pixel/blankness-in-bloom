@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Night Your Child Saved Christmas — Personalized Storybook</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="bar">Instant digital PDF download · Ready in 2 minutes · No shipping wait</div>
+<div class="wrap">
+<h1>Put Your Child or Grandchild Inside Their Own Christmas Story — Ready to Print in 2 Minutes.</h1>
+<p class="sub">Type their name, pick their look, and watch the book change right here. Illustrated storybook + coloring book + Santa's Helper certificate.</p>
+<div class="grid">
+ <div>
+  <div class="tabs"><button class="on" data-v="cover">Cover</button><button data-v="page1">Page 1</button></div>
+  <div id="vCover" class="cv"><div class="cover" id="cover"><div class="t"><div class="t1">The Night</div><div class="nm" id="cName">Noah</div><div class="t2">Saved Christmas</div></div></div></div>
+  <div id="vPage" class="page" hidden><img id="pImg" alt="Page 1 illustration"><h3 id="pTitle"></h3><p id="pText"></p></div>
+ </div>
+ <div class="card" id="personalizer">
+  <label class="step" for="name"><span>1</span>Child's name</label>
+  <input type="text" id="name" maxlength="18" autocomplete="off" placeholder="e.g. Noah">
+  <label class="step"><span>2</span>Pick the character that looks most like them</label>
+  <div class="chars" id="chars"></div>
+  <label class="step" for="from"><span>3</span>Who is it from? <span class="muted" style="all:unset;font-weight:400;color:#6d6258;font-size:14px">(optional)</span></label>
+  <input type="text" id="from" maxlength="60" placeholder="Love, Grandma & Grandpa">
+  <a class="cta" id="cta" href="#whop-checkout">Get Noah's Christmas Book — $17</a>
+  <div class="trust"><span>⚡ Instant PDF download</span><span>🖨️ Print at home or read on a tablet</span><span>↩️ 15-day money-back guarantee</span></div>
+ </div>
+</div></div>
+<script src="book.js"></script>
+<script>
+/* ==== CONFIG: paste the Whop checkout link here ==== */
+const WHOP_CHECKOUT_URL = "#whop-checkout";
+const st = loadState();
+const $ = id => document.getElementById(id);
+$("name").value = st.name; $("from").value = st.from;
+const chars = $("chars");
+Object.keys(BOOK.chars).forEach(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.title = BOOK.chars[k].label; b.setAttribute("aria-label", BOOK.chars[k].label); b.innerHTML = '<img src="img/thumb-' + k + '.jpg" alt="">'; b.onclick = () => { st.char = k; render(); }; chars.appendChild(b); });
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); $("vCover").hidden = b.dataset.v !== "cover"; $("vPage").hidden = b.dataset.v === "cover"; });
+function render() {
+  st.name = $("name").value; st.from = $("from").value; const n = cleanName(st.name);
+  $("cName").textContent = n; $("cName").style.fontSize = n.length > 9 ? "clamp(26px," + Math.max(5, 9 - (n.length - 9) * 0.45) + "cqw,84px)" : "";
+  $("cover").style.backgroundImage = "url(img/cover-" + st.char + ".jpg)";
+  $("pImg").src = "img/scene1-" + st.char + ".jpg"; $("pTitle").textContent = BOOK.pages[0].title; $("pText").textContent = fillName(BOOK.pages[0].text, n);
+  chars.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === st.char));
+  $("cta").textContent = "Get " + n + "'s Christmas Book — $17";
+  saveState(st);
+}
+$("name").addEventListener("input", render); $("from").addEventListener("input", render);
+$("cta").addEventListener("click", e => { saveState(st); if (WHOP_CHECKOUT_URL.startsWith("http")) { e.preventDefault(); location.href = WHOP_CHECKOUT_URL; } });
+render();
+</script></body></html>

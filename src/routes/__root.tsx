@@ -81,18 +81,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Ultimate Alphabet Bundle | My Nerdy Teacher" },
+      { title: "The Night Your Child Saved Christmas — Personalized Storybook" },
       {
         name: "description",
         content:
-          "Grab The Ultimate Alphabet Bundle for just $19 ($150 value) — 1,800+ pages of Letter of the Week worksheets, printable & digital centers, and 3 bonuses.",
+          "Put your child or grandchild inside their own personalized Christmas storybook PDF bundle. Ready to print in 2 minutes for $17.",
       },
-      { name: "author", content: "My Nerdy Teacher" },
-      { property: "og:title", content: "The Ultimate Alphabet Bundle | My Nerdy Teacher" },
+      { property: "og:title", content: "The Night Your Child Saved Christmas" },
       {
         property: "og:description",
         content:
-          "Letter recognition, tracing, handwriting, and phonics worksheets & centers. Instant digital download.",
+          "Personalized Christmas storybook, matching coloring book, and Santa's Helper certificate PDF bundle — ready in 2 minutes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -102,7 +101,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      {
+        rel: "icon",
+        href: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>",
+        type: "image/svg+xml",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -119,6 +122,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <script src="/book.js" />
         <Scripts />
       </body>
     </html>

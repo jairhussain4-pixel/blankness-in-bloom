@@ -1,165 +1,96 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Star } from "lucide-react";
-import { CartDrawer, type CartItem } from "@/components/offer/CartDrawer";
-import { OfferFooter } from "@/components/offer/OfferFooter";
-import { OfferHeader } from "@/components/offer/OfferHeader";
-import { OfferMarquee } from "@/components/offer/OfferMarquee";
-import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonialsFaqReviews";
-import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
-import { ProductGallery } from "@/components/offer/ProductGallery";
-import { UgcVideoGallery } from "@/components/offer/UgcVideoGallery";
+import { HeroLivePreview } from "@/components/christmas/HeroLivePreview";
+import { HeroPersonalizer } from "@/components/christmas/HeroPersonalizer";
+import { OfferHeader } from "@/components/christmas/OfferHeader";
+import { OfferSections } from "@/components/christmas/OfferSections";
+import { StickyMobileCta } from "@/components/christmas/StickyMobileCta";
 import {
-  HERO_TESTIMONIAL,
-  PRODUCT_INFO,
-  type FbtBundleItem,
-} from "@/data/offer-data";
+  BOOK_DEFAULTS,
+  cleanChildName,
+  loadBookState,
+  saveBookState,
+  type BookState,
+  type CharacterKey,
+} from "@/data/christmas-offer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "The Ultimate Alphabet Bundle | My Nerdy Teacher" },
+      { title: "The Night Your Child Saved Christmas — Personalized Storybook" },
       {
         name: "description",
         content:
-          "Grab The Ultimate Alphabet Bundle for just $19 ($150 value). Letter recognition, tracing, handwriting, phonics, printable & digital centers.",
+          "Put your child or grandchild inside their own personalized Christmas storybook PDF bundle. Ready to print in 2 minutes for $17.",
       },
-      { property: "og:title", content: "The Ultimate Alphabet Bundle" },
+      { property: "og:title", content: "The Night Your Child Saved Christmas" },
       {
         property: "og:description",
         content:
-          "Classroom-tested by over 20,000 teachers. Save $131 today (87% OFF) with instant digital download.",
+          "Personalized Christmas storybook, matching coloring book, and Santa's Helper certificate PDF bundle — ready in 2 minutes.",
       },
       { property: "og:type", content: "website" },
     ],
   }),
-  component: AlphabetOfferPage,
+  component: ChristmasOfferPage,
 });
 
-function AlphabetOfferPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+function ChristmasOfferPage() {
+  const [bookState, setBookState] = useState<BookState>(BOOK_DEFAULTS);
 
-  const addItemToCart = (item: Omit<CartItem, "quantity">) => {
-    setCartItems((prev) => {
-      const existing = prev.find((i) => i.id === item.id);
-      if (existing) {
-        return prev.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i));
-      }
-      return [...prev, { ...item, quantity: 1 }];
+  useEffect(() => {
+    const loaded = loadBookState();
+    setBookState(loaded);
+  }, []);
+
+  const displayName = cleanChildName(bookState.name);
+
+  const updateState = (patch: Partial<BookState>) => {
+    setBookState((prev) => {
+      const next = { ...prev, ...patch };
+      saveBookState(next);
+      return next;
     });
   };
 
-  const handleAddMainBundle = () => {
-    addItemToCart({
-      id: PRODUCT_INFO.id,
-      title: PRODUCT_INFO.title,
-      priceCents: PRODUCT_INFO.priceCents,
-      compareAtPriceCents: PRODUCT_INFO.compareAtPriceCents,
-      image: "/images/gallery/slide-01.png",
-    });
-    setCartOpen(true);
-  };
+  const handleNameChange = (name: string) => updateState({ name });
+  const handleCharChange = (char: CharacterKey) => updateState({ char });
+  const handleFromChange = (from: string) => updateState({ from });
 
-  const handleAddFbtBundles = (items: FbtBundleItem[]) => {
-    const applyDiscount = items.length === 3;
-    for (const item of items) {
-      const priceCents = applyDiscount ? Math.round(item.priceCents * 0.85) : item.priceCents;
-      addItemToCart({
-        id: item.id,
-        title: item.title,
-        priceCents,
-        compareAtPriceCents: item.compareAtPriceCents,
-        image: item.image,
-      });
-    }
-    setCartOpen(true);
+  const handlePersist = () => {
+    saveBookState(bookState);
   };
-
-  const handleUpdateQty = (id: number, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item))
-        .filter((item) => item.quantity > 0),
-    );
-  };
-
-  const handleRemove = (id: number) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const cartSubtotalCents = cartItems.reduce(
-    (sum, item) => sum + item.priceCents * item.quantity,
-    0,
-  );
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-white text-neutral-900">
-      <OfferHeader
-        cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-      />
+    <div id="top" className="min-h-screen flex flex-col bg-[#FBF5E6] text-[#2D2621]">
+      <OfferHeader displayName={displayName} />
 
-      <main id="MainContent" className="flex-1">
-        {/* Top Marquee */}
-        <OfferMarquee compact />
+      <main className="flex-1">
+        {/* 2. Hero: 2-Column Product Layout */}
+        <section className="max-w-[1140px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1fr] gap-7 lg:gap-10 items-start">
+            <HeroLivePreview displayName={displayName} charKey={bookState.char} />
 
-        {/* Product Hero Section */}
-        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 items-start">
-            {/* Left Column: Mobile Header + 51-Slide Gallery + 4 UGC Videos */}
-            <div>
-              {/* Mobile Title & Quick Quote */}
-              <div className="md:hidden mb-3">
-                <h1 className="text-[22px] font-bold leading-snug text-neutral-900">
-                  {PRODUCT_INFO.title}
-                </h1>
-                <a
-                  href="#reviews"
-                  className="inline-flex items-center gap-1.5 mt-1 mb-2 text-sm text-[#626262]"
-                >
-                  <Star className="w-4 h-4 fill-[#f7931a] text-[#f7931a]" />
-                  <strong className="text-neutral-900">{PRODUCT_INFO.rating}</strong>
-                  <span>({PRODUCT_INFO.reviewCount} Reviews)</span>
-                </a>
-                <p className="rounded bg-[#f7931a]/10 px-3 py-1.5 text-sm text-[#626262] truncate">
-                  {HERO_TESTIMONIAL.quote}
-                </p>
-              </div>
-
-              <ProductGallery />
-              <UgcVideoGallery />
-            </div>
-
-            {/* Right Column: Buy Box + Free Gifts + FBT + Accordions */}
-            <ProductBuyBox
-              cartSubtotalCents={cartSubtotalCents}
-              onAddMainBundle={handleAddMainBundle}
-              onAddFbtBundles={handleAddFbtBundles}
+            <HeroPersonalizer
+              nameValue={bookState.name}
+              displayName={displayName}
+              charKey={bookState.char}
+              fromValue={bookState.from}
+              onNameChange={handleNameChange}
+              onCharChange={handleCharChange}
+              onFromChange={handleFromChange}
+              onCheckoutClick={handlePersist}
             />
           </div>
         </section>
 
-        {/* Bottom Marquee */}
-        <OfferMarquee />
-
-        {/* Testimonials, FAQ, and Customer Reviews */}
-        <OfferTestimonialsFaqReviews searchQuery={searchQuery} />
+        <OfferSections />
       </main>
 
-      <OfferFooter />
-
-      <CartDrawer
-        open={cartOpen}
-        items={cartItems}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemove}
-        onClear={() => setCartItems([])}
+      <StickyMobileCta
+        rawName={bookState.name}
+        displayName={displayName}
+        onSaveState={handlePersist}
       />
     </div>
   );
