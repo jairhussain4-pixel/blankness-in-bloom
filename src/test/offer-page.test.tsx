@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CustomerFeedbackSection } from "@/components/offer/CustomerFeedbackSection";
 import { OfferHeader } from "@/components/offer/OfferHeader";
@@ -286,7 +286,7 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       ).toBe(true);
     }
 
-    // 3 Long Videos: muted autoplay + exclusive Tap for Sound toggle
+    // 3 Long Videos: muted autoplay + exclusive Tap for Sound toggle + expanded modal
     expect(screen.getByText(/SEE THE BOOK IN REAL LIFE \(3 FULL VIDEOS\)/i)).toBeInTheDocument();
     expect(screen.getByText("Grandma's Full Tour")).toBeInTheDocument();
     expect(screen.getByText("Coloring & Full Kit")).toBeInTheDocument();
@@ -300,6 +300,8 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
         "true",
       );
       expect(screen.getByText("Sound On")).toBeInTheDocument();
+      // Clicking sound toggle must NOT open the expanded modal
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     }
     const secondSoundBtn = screen.getByRole("button", { name: "Unmute Coloring & Full Kit" });
     fireEvent.click(secondSoundBtn);
@@ -311,5 +313,45 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       "aria-pressed",
       "false",
     );
+
+    // Clicking video card expands it in fullscreen modal with loop nav (1 / 3 <-> 3 / 3) and close
+    fireEvent.click(screen.getByRole("button", { name: "Expand Grandma's Full Tour" }));
+    const modal = screen.getByRole("dialog", { name: /Expanded video: Grandma's Full Tour/i });
+    expect(within(modal).getByText("1 / 3")).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    // Loop backward: 1 / 3 -> 3 / 3
+    fireEvent.click(within(modal).getByRole("button", { name: "Previous video" }));
+    expect(screen.getByText("3 / 3")).toBeInTheDocument();
+
+    // Loop forward: 3 / 3 -> 1 / 3
+    fireEvent.click(screen.getByRole("button", { name: "Next video" }));
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+
+    // Keyboard ArrowRight / Escape
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByText("2 / 3")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
+
+    // Reopen and test touch swipe inside modal + backdrop close
+    fireEvent.click(screen.getByRole("button", { name: "Expand Bedtime Magic" }));
+    const backdrop = screen.getByRole("dialog", { name: /Expanded video: Bedtime Magic/i });
+    expect(within(backdrop).getByText("3 / 3")).toBeInTheDocument();
+    const modalVideo = within(backdrop).getByLabelText(
+      /Dad reading the personalized Christmas story at bedtime/i,
+    );
+    fireEvent.touchStart(modalVideo, { touches: [{ clientX: 240, clientY: 160 }] });
+    fireEvent.touchEnd(modalVideo, { changedTouches: [{ clientX: 120, clientY: 162 }] });
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+    const firstModalVideo = within(screen.getByRole("dialog")).getByLabelText(
+      /Grandma showing the full personalized Christmas storybook tour/i,
+    );
+    fireEvent.touchStart(firstModalVideo, { touches: [{ clientX: 120, clientY: 160 }] });
+    fireEvent.touchEnd(firstModalVideo, { changedTouches: [{ clientX: 240, clientY: 162 }] });
+    expect(screen.getByText("3 / 3")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
