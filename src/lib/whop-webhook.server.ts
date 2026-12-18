@@ -78,7 +78,7 @@ export async function receiveWhopWebhook(
     return Response.json({ error: sale.error }, { status: 422 });
   }
   // Acknowledge only when both destinations accepted the sale, so Whop retries anything else.
-  const delivered = await deliverSale(sale, { utmifyToken, metaPixelId, metaCapiToken, siteUrl: "" }, fetchImpl);
+  const delivered = await deliverSale(sale, { utmifyToken, metaPixelId, metaCapiToken }, fetchImpl);
   if (!delivered) return Response.json({ error: "Sales delivery failed" }, { status: 502 });
   return Response.json({ received: true });
 }

@@ -12,8 +12,6 @@ export interface SalesDeliveryConfig {
   utmifyToken: string;
   metaPixelId: string;
   metaCapiToken: string;
-  /** Public address of the offer page, reported to Meta as where the sale started. */
-  siteUrl: string;
 }
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
