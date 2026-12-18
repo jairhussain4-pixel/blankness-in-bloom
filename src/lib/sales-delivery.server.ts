@@ -3,6 +3,7 @@ import { z } from "zod";
 
 /** Only this offer is forwarded. Every other product in the Whop account is left untouched. */
 export const TRACKED_PRODUCT_ID = "prod_Jn5OVhNUk3DDI";
+export const TRACKED_PLAN_ID = "plan_JY2NbE9Rqcfos";
 
 const UTMIFY_ORDERS_URL = "https://api.utmify.com.br/api-credentials/orders";
 const META_GRAPH_URL = "https://graph.facebook.com/v21.0";
@@ -24,7 +25,9 @@ const moment = z.union([z.string(), z.number()]).nullish();
 const productRefSchema = z.object({
   product_id: text,
   product: z.object({ id: text }).nullish(),
-  line_items: z.array(z.object({ product_id: text })).nullish(),
+  plan_id: text,
+  plan: z.object({ id: text }).nullish(),
+  line_items: z.array(z.object({ product_id: text, plan_id: text })).nullish(),
 });
 
 const paymentSchema = z.object({
@@ -57,12 +60,17 @@ type Payment = z.infer<typeof paymentSchema>;
 export function isTrackedProduct(data: unknown): boolean {
   const parsed = productRefSchema.safeParse(data);
   if (!parsed.success) return false;
-  const ids = [
+  const productIds = [
     parsed.data.product_id,
     parsed.data.product?.id,
     ...(parsed.data.line_items ?? []).map((item) => item.product_id),
   ];
-  return ids.includes(TRACKED_PRODUCT_ID);
+  const planIds = [
+    parsed.data.plan_id,
+    parsed.data.plan?.id,
+    ...(parsed.data.line_items ?? []).map((item) => item.plan_id),
+  ];
+  return productIds.includes(TRACKED_PRODUCT_ID) || planIds.includes(TRACKED_PLAN_ID);
 }
 
 function toCents(value: Payment["total"]): number | null {

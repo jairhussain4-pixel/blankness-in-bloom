@@ -11,6 +11,8 @@ export const Route = createFileRoute("/api/public/whop-webhook")({
           utmifyToken: process.env["UTMIFY_API_TOKEN"],
           metaPixelId: process.env["META_PIXEL_ID"],
           metaCapiToken: process.env["META_CAPI_TOKEN"],
+          brevoApiKey: process.env["BREVO_API_KEY"],
+          brevoSenderEmail: process.env["BREVO_SENDER_EMAIL"],
         }),
     },
   },

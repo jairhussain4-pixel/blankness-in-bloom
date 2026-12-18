@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { extractBrevoEmailPayload, sendBrevoDeliveryEmail } from "./brevo-delivery.server";
 import { buildSale, deliverSale, isTrackedProduct, type FetchLike } from "./sales-delivery.server";
 
 export interface WhopWebhookConfig {
@@ -7,6 +8,8 @@ export interface WhopWebhookConfig {
   utmifyToken: string | undefined;
   metaPixelId: string | undefined;
   metaCapiToken: string | undefined;
+  brevoApiKey?: string | undefined;
+  brevoSenderEmail?: string | undefined;
 }
 
 const envelopeSchema = z.object({
@@ -77,8 +80,17 @@ export async function receiveWhopWebhook(
     console.error(`[whop-webhook] ${sale.error} for ${result.data.data.id}`);
     return Response.json({ error: sale.error }, { status: 422 });
   }
-  // Acknowledge only when both destinations accepted the sale, so Whop retries anything else.
-  const delivered = await deliverSale(sale, { utmifyToken, metaPixelId, metaCapiToken }, fetchImpl);
+  // Acknowledge when UTMify & Meta accepted the sale; Brevo runs in parallel with isolated error handling.
+  const [delivered] = await Promise.all([
+    deliverSale(sale, { utmifyToken, metaPixelId, metaCapiToken }, fetchImpl),
+    sendBrevoDeliveryEmail(
+      extractBrevoEmailPayload(result.data.data, {
+        apiKey: config.brevoApiKey,
+        senderEmail: config.brevoSenderEmail,
+      }),
+      fetchImpl,
+    ),
+  ]);
   if (!delivered) return Response.json({ error: "Sales delivery failed" }, { status: 502 });
   return Response.json({ received: true });
 }
