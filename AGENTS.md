@@ -45,3 +45,7 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Sales integrations
+- External Whop deliveries use a verified server route under `/api/public/`; acknowledge sales only after durable processing is available, so retries cannot silently discard them.
+- Checkout attribution is merged at click time with the existing enriched link, preserving campaign identifiers without forwarding unrelated page fields.

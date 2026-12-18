@@ -22,6 +22,8 @@ import {
   type CharacterKey,
 } from "@/data/offer-data";
 
+import { preserveCheckoutTracking } from "@/lib/checkout-tracking";
+
 interface ProductBuyBoxProps {
   nameValue: string;
   displayName: string;
@@ -449,7 +451,8 @@ export function ProductBuyBox({
         <a
           id="cta"
           href={WHOP_CHECKOUT_URL}
-          onClick={() => {
+          onClick={(event) => {
+            preserveCheckoutTracking(event.currentTarget);
             onCheckoutClick();
           }}
           className="mt-4 block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base sm:text-lg py-3.5 px-5 shadow-[0_5px_0_#7A1517] active:translate-y-0.5 transition-all no-underline"

@@ -8,6 +8,7 @@ import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonial
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
 import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
+import { preserveCheckoutTracking } from "@/lib/checkout-tracking";
 import {
   INITIAL_FORM_STATE,
   WHOP_CHECKOUT_URL,
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/")({
           "Instant PDF download: personalized Christmas storybook, matching coloring book, and Santa's Helper certificate for $17.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ChristmasOfferPage,
@@ -89,6 +91,7 @@ function ChristmasOfferPage() {
       return;
     }
 
+    preserveCheckoutTracking(e.currentTarget);
     handlePersist();
   };
 
