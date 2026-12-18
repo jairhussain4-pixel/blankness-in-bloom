@@ -4,8 +4,14 @@ import { receiveWhopWebhook } from "@/lib/whop-webhook.server";
 export const Route = createFileRoute("/api/public/whop-webhook")({
   server: {
     handlers: {
-      GET: () => Response.json({ configured: false, message: "Sales delivery setup pending" }),
-      POST: ({ request }) => receiveWhopWebhook(request, process.env["WHOP_WEBHOOK_SECRET"]),
+      GET: () => Response.json({ ok: true, message: "Whop sales endpoint. Signed POST requests only." }),
+      POST: ({ request }) =>
+        receiveWhopWebhook(request, {
+          signingSecret: process.env["WHOP_WEBHOOK_SECRET"],
+          utmifyToken: process.env["UTMIFY_API_TOKEN"],
+          metaPixelId: process.env["META_PIXEL_ID"],
+          metaCapiToken: process.env["META_CAPI_TOKEN"],
+        }),
     },
   },
 });

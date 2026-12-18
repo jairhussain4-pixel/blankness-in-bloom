@@ -1,5 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { buildSale, deliverSale, isTrackedProduct, type FetchLike } from "./sales-delivery.server";
+
+export interface WhopWebhookConfig {
+  signingSecret: string | undefined;
+  utmifyToken: string | undefined;
+  metaPixelId: string | undefined;
+  metaCapiToken: string | undefined;
+}
 
 const envelopeSchema = z.object({
   id: z.string().min(1).max(200),
@@ -27,7 +35,12 @@ export function verifyWhopSignature(
   });
 }
 
-export async function receiveWhopWebhook(request: Request, secret: string | undefined): Promise<Response> {
+export async function receiveWhopWebhook(
+  request: Request,
+  config: WhopWebhookConfig,
+  fetchImpl: FetchLike = (input, init) => fetch(input, init),
+): Promise<Response> {
+  const secret = config.signingSecret;
   // Fail closed until the signing secret is installed. Never acknowledge an unprocessed sale.
   if (!secret) return Response.json({ error: "Webhook not configured" }, { status: 503 });
   if (Number(request.headers.get("content-length")) > 1_048_576) {
@@ -51,6 +64,21 @@ export async function receiveWhopWebhook(request: Request, secret: string | unde
     return Response.json({ error: "Invalid event" }, { status: 400 });
   }
   if (result.data.type !== "payment.succeeded") return Response.json({ ignored: true });
-  // Keep Whop retries enabled until persistent deduplication and delivery are configured.
-  return Response.json({ error: "Sales delivery not configured" }, { status: 503 });
+  // Other offers in the same Whop account stop here: acknowledged, never forwarded anywhere.
+  if (!isTrackedProduct(result.data.data)) {
+    return Response.json({ ignored: true, reason: "untracked_product" });
+  }
+  const { utmifyToken, metaPixelId, metaCapiToken } = config;
+  if (!utmifyToken || !metaPixelId || !metaCapiToken) {
+    return Response.json({ error: "Sales delivery not configured" }, { status: 503 });
+  }
+  const sale = buildSale(result.data.data, `${new URL(request.url).origin}/`, new Date());
+  if ("error" in sale) {
+    console.error(`[whop-webhook] ${sale.error} for ${result.data.data.id}`);
+    return Response.json({ error: sale.error }, { status: 422 });
+  }
+  // Acknowledge only when both destinations accepted the sale, so Whop retries anything else.
+  const delivered = await deliverSale(sale, { utmifyToken, metaPixelId, metaCapiToken, siteUrl: "" }, fetchImpl);
+  if (!delivered) return Response.json({ error: "Sales delivery failed" }, { status: 502 });
+  return Response.json({ received: true });
 }
