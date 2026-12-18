@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { captureTrackingParams } from "../lib/checkout-tracking";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -134,15 +135,17 @@ function RootComponent() {
 
   useEffect(() => {
     const src = "https://cdn.utmify.com.br/scripts/utms/latest.js";
-    if (document.querySelector(`script[src="${src}"]`)) return;
-    // Run after hydration so the tracker cannot mutate links during React's first render.
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.defer = true;
-    script.setAttribute("data-utmify-prevent-xcod-sck", "");
-    script.setAttribute("data-utmify-prevent-subids", "");
-    document.head.appendChild(script);
+    if (!document.querySelector(`script[src="${src}"]`)) {
+      // Run after hydration so the tracker cannot mutate links during React's first render.
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.defer = true;
+      script.setAttribute("data-utmify-prevent-xcod-sck", "");
+      script.setAttribute("data-utmify-prevent-subids", "");
+      document.head.appendChild(script);
+    }
+    captureTrackingParams();
   }, []);
 
   return (

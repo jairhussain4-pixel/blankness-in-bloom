@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Download Your Christmas Book</title><link rel="stylesheet" href="style.css"></head><body>
+<title>Download Your Christmas Book</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck="" data-utmify-prevent-subids="" async defer></script>
+</head><body>
 <div class="bar">Thank you for your order! Your files are generated right here in your browser, in seconds.</div>
 <div class="wrap">
 <h1 id="hello">Your Christmas Book Download</h1>
@@ -34,6 +36,42 @@
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="book.js"></script>
 <script>
+(function persistAndPropagateUtms() {
+  const KEY = "xmas_utms";
+  const EXTRA = new Set(["src", "sck", "fbclid", "source", "trackingLinkId", "a"]);
+  const isTracked = k => /^utm_[a-z0-9_]+$/i.test(k) || EXTRA.has(k);
+  const readStore = store => {
+    try {
+      const parsed = JSON.parse(store.getItem(KEY) || "null");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const clean = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (isTracked(k) && typeof v === "string" && v.trim()) clean[k] = v.trim().slice(0, 512);
+      }
+      return clean;
+    } catch { return {}; }
+  };
+  let stored = readStore(sessionStorage);
+  if (Object.keys(stored).length === 0) stored = readStore(localStorage);
+  const incoming = {};
+  new URLSearchParams(location.search).forEach((v, k) => {
+    if (isTracked(k) && v.trim()) incoming[k] = v.trim().slice(0, 512);
+  });
+  const active = Object.keys(incoming).length > 0 ? { ...stored, ...incoming } : stored;
+  if (Object.keys(incoming).length > 0) {
+    try { sessionStorage.setItem(KEY, JSON.stringify(active)); } catch { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify(active)); } catch { /* ignore */ }
+  }
+  if (Object.keys(active).length > 0) {
+    document.querySelectorAll("a[href^='http']").forEach(link => {
+      try {
+        const u = new URL(link.href);
+        Object.entries(active).forEach(([k, v]) => u.searchParams.set(k, v));
+        link.href = u.toString();
+      } catch { /* ignore */ }
+    });
+  }
+})();
 const st = loadState();
 const $ = id => document.getElementById(id);
 $("name").value = sanitizeName(st.name);
