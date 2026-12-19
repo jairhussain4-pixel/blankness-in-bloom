@@ -8,7 +8,7 @@ import { OfferTestimonialsFaqReviews } from "@/components/offer/OfferTestimonial
 import { ProductBuyBox } from "@/components/offer/ProductBuyBox";
 import { ProductGallery } from "@/components/offer/ProductGallery";
 import { StoryVideoCarousel } from "@/components/offer/StoryVideoCarousel";
-import { preserveCheckoutTracking } from "@/lib/checkout-tracking";
+import { useBookCheckout } from "@/hooks/use-book-checkout";
 import {
   INITIAL_FORM_STATE,
   WHOP_CHECKOUT_URL,
@@ -52,6 +52,7 @@ function ChristmasOfferPage() {
 
   // Fast Refresh can briefly restore an empty state while replacing this route.
   const currentBookState = bookState ?? INITIAL_FORM_STATE;
+  const checkout = useBookCheckout(currentBookState);
   const hasEnteredName = sanitizeChildName(currentBookState.name).length > 0;
   const displayName = cleanChildName(currentBookState.name);
 
@@ -91,8 +92,9 @@ function ChristmasOfferPage() {
       return;
     }
 
-    preserveCheckoutTracking(e.currentTarget);
+    e.preventDefault();
     handlePersist();
+    checkout.start(e.currentTarget).catch(() => undefined);
   };
 
   return (
@@ -133,7 +135,13 @@ function ChristmasOfferPage() {
               onNameChange={handleNameChange}
               onCharChange={handleCharChange}
               onFromChange={handleFromChange}
-              onCheckoutClick={handlePersist}
+              onCheckoutClick={(event) => {
+                event.preventDefault();
+                handlePersist();
+                checkout.start(event.currentTarget).catch(() => undefined);
+              }}
+              checkoutPending={checkout.pending}
+              checkoutError={checkout.error}
             />
           </div>
         </section>
@@ -151,13 +159,17 @@ function ChristmasOfferPage() {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF5E6]/95 backdrop-blur-sm border-t border-[#C49634]/40 px-4 py-2.5 shadow-[0_-6px_20px_rgba(45,38,33,0.12)]">
         <a
           href={hasEnteredName ? WHOP_CHECKOUT_URL : "#personalizer"}
+          aria-label="Buy your personalized Christmas book"
           onClick={handleStickyMobileClick}
+          aria-disabled={checkout.pending}
+          aria-busy={checkout.pending}
           className="block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-sm sm:text-base py-3 px-4 shadow-[0_4px_0_#7A1517] no-underline"
         >
-          {hasEnteredName
+          {checkout.pending ? "Opening secure checkout…" : hasEnteredName
             ? `Get ${displayName}'s Christmas Book — $17`
             : "Get Your Personalized Christmas Book — $17"}
         </a>
+        {checkout.error && <p role="alert" className="text-destructive text-center text-sm">{checkout.error}</p>}
       </div>
     </div>
   );

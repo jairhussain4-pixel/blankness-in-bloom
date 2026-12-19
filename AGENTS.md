@@ -49,3 +49,5 @@ Common findings:
 ## Sales integrations
 - External Whop deliveries use a verified server route under `/api/public/`; acknowledge sales only after durable processing is available, so retries cannot silently discard them.
 - Checkout attribution is merged at click time with the existing enriched link, preserving campaign identifiers without forwarding unrelated page fields.
+
+- App-owned checkout creation uses `/api/create-checkout` with same-origin validation and a server-fixed variant; never silently fall back to a static checkout because that drops attribution.

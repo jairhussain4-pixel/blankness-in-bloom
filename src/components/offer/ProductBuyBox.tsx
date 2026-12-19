@@ -22,7 +22,7 @@ import {
   type CharacterKey,
 } from "@/data/offer-data";
 
-import { preserveCheckoutTracking } from "@/lib/checkout-tracking";
+
 
 interface ProductBuyBoxProps {
   nameValue: string;
@@ -33,7 +33,9 @@ interface ProductBuyBoxProps {
   onNameChange: (value: string) => void;
   onCharChange: (char: CharacterKey) => void;
   onFromChange: (value: string) => void;
-  onCheckoutClick: () => void;
+  onCheckoutClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  checkoutPending?: boolean;
+  checkoutError?: string;
 }
 
 function FeatureIcon({ id }: { id: string }) {
@@ -65,6 +67,8 @@ export function ProductBuyBox({
   onCharChange,
   onFromChange,
   onCheckoutClick,
+  checkoutPending = false,
+  checkoutError = "",
 }: ProductBuyBoxProps) {
   const [previewTab, setPreviewTab] = useState<"cover" | "dedication" | "page1">("cover");
   const selectedChar = CHARACTERS.find((c) => c.key === charKey) ?? CHARACTERS[0];
@@ -451,14 +455,15 @@ export function ProductBuyBox({
         <a
           id="cta"
           href={WHOP_CHECKOUT_URL}
-          onClick={(event) => {
-            preserveCheckoutTracking(event.currentTarget);
-            onCheckoutClick();
-          }}
+          onClick={onCheckoutClick}
+          aria-disabled={checkoutPending}
+          aria-busy={checkoutPending}
           className="mt-4 block w-full text-center rounded-xl bg-[#AA2022] hover:bg-[#8E191B] text-white font-bold text-base sm:text-lg py-3.5 px-5 shadow-[0_5px_0_#7A1517] active:translate-y-0.5 transition-all no-underline"
         >
-          {ctaLabel}
+          {checkoutPending ? "Opening secure checkout…" : ctaLabel}
         </a>
+
+        {checkoutError && <p role="alert" className="text-destructive text-sm mt-2">{checkoutError}</p>}
 
         {/* Trust row under CTA */}
         <p className="mt-3 text-center text-xs sm:text-[13px] text-[#5b5045]">

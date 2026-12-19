@@ -236,7 +236,7 @@ describe("Whop webhook safety", () => {
     const stub = fetchStub(200);
     const response = await receiveWhopWebhook(
       saleRequest(TRACKED_PRODUCT_ID),
-      { ...config, brevoApiKey: undefined, brevoSenderEmail: undefined },
+      { ...config, brevoApiKey: "", brevoSenderEmail: "" },
       stub,
     );
     expect(response.status).toBe(200);
