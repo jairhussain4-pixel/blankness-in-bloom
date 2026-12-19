@@ -164,15 +164,14 @@ function col(doc, c, kind) {
     return window.variantForPdfChar(resolvePdfChar(st)).key;
   }
   function resolveThumbFile(st) {
-    const v = window.findVariant(st && st.variant);
-    if (v && v.thumb) return v.thumb;
-    return "thumb-" + resolvePdfChar(st) + ".jpg";
+    const v = window.findVariant(resolveVariantKey(st));
+    return v ? v.thumb : "menino-opcao-01.png";
   }
 
   async function storybook(st) {
     const name = sanitizeName(st.name);
     if (!name) throw new Error("Child's name is required.");
-    const from = cleanFrom(st.from), ch = resolvePdfChar(st), variantKey = resolveVariantKey(st), thumbFile = resolveThumbFile(st);
+    const from = cleanFrom(st.from), variantKey = resolveVariantKey(st), thumbFile = resolveThumbFile(st);
     const doc = await newDoc();
     // 1. Cover
     doc.addImage(await img("cover-" + variantKey + ".jpg"), "JPEG", 0, -12, W, 816);
@@ -194,8 +193,7 @@ function col(doc, c, kind) {
     for (let i = 0; i < BOOK.pages.length; i++) {
       const p = BOOK.pages[i];
       doc.addPage(); creamPage(doc);
-      const sceneFile = i === 0 ? "scene1-" + variantKey + ".jpg" : "scene" + (i + 1) + "-" + ch + ".jpg";
-      doc.addImage(await img(sceneFile), "JPEG", 0, 0, W, 459);
+      doc.addImage(await img("scene" + (i + 1) + "-" + variantKey + ".jpg"), "JPEG", 0, 0, W, 459);
       col(doc, C.gold, "fill"); doc.rect(0, 459, W, 4, "F");
       doc.setFont("Berk", "normal"); doc.setFontSize(24); col(doc, C.red, "text"); center(doc, p.title, 506);
       doc.setFont("Andika", "normal"); col(doc, C.ink, "text");
@@ -221,7 +219,7 @@ function col(doc, c, kind) {
   async function coloring(st) {
     const name = sanitizeName(st.name);
     if (!name) throw new Error("Child's name is required.");
-    const ch = resolvePdfChar(st);
+    const variantKey = resolveVariantKey(st);
     const doc = await newDoc();
     const LW = 792;
     // cover (portrait)
@@ -230,14 +228,14 @@ function col(doc, c, kind) {
     fit(doc, name + "'s", "Berk", "normal", 500, 64, 22); doc.text(name + "'s", W / 2, 120, { align: "center", renderingMode: "stroke" });
     doc.setFontSize(46); doc.text("Christmas", W / 2, 180, { align: "center", renderingMode: "stroke" });
     doc.text("Coloring Book", W / 2, 234, { align: "center", renderingMode: "stroke" });
-    doc.addImage(await img("color3-" + ch + ".jpg"), "JPEG", 56, 300, 500, 375);
+    doc.addImage(await img("color3-" + variantKey + ".jpg"), "JPEG", 56, 300, 500, 375);
     doc.setFont("Andika", "normal"); doc.setFontSize(13); col(doc, [60, 60, 60], "text"); center(doc, "Color your very own Christmas adventure!", 722);
     for (let i = 0; i < BOOK.pages.length; i++) {
       doc.addPage("letter", "landscape");
       const header = fillName(BOOK.pages[i].title, name) + "  ·  " + name + "'s Christmas Adventure";
       col(doc, [0, 0, 0], "text"); fit(doc, header, "Andika", "bold", LW - 80, 15, 10.5);
       doc.text(header, LW / 2, 40, { align: "center" });
-      doc.addImage(await img("color" + (i + 1) + "-" + ch + ".jpg"), "JPEG", (LW - 704) / 2, 56, 704, 528);
+      doc.addImage(await img("color" + (i + 1) + "-" + variantKey + ".jpg"), "JPEG", (LW - 704) / 2, 56, 704, 528);
       doc.setFont("Andika", "normal"); doc.setFontSize(10); col(doc, [120, 120, 120], "text"); doc.text(String(i + 1), LW / 2, 600, { align: "center" });
     }
     doc.addPage("letter", "portrait");

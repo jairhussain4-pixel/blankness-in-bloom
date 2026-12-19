@@ -194,6 +194,10 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
       expect(fs.existsSync(path.join(publicDir, char.thumb))).toBe(true);
       expect(fs.existsSync(path.join(publicDir, char.cover))).toBe(true);
       expect(fs.existsSync(path.join(publicDir, char.scene1))).toBe(true);
+      for (let page = 1; page <= 6; page += 1) {
+        expect(fs.existsSync(path.join(publicDir, `img/scene${page}-${char.key}.jpg`))).toBe(true);
+        expect(fs.existsSync(path.join(publicDir, `img/color${page}-${char.key}.jpg`))).toBe(true);
+      }
     }
     for (const portrait of GABI_INDIVIDUAL_PORTRAITS) {
       expect(fs.existsSync(path.join(publicDir, portrait.src))).toBe(true);
@@ -456,18 +460,21 @@ describe("Cloned offer 8-slide hero gallery and bonus framing", () => {
 
     expect(previewHtml).toContain("https://whop.com/checkout/ch_nDcMjiIo1I7ObeT/");
     expect(previewHtml).not.toContain("#whop-checkout");
-    expect(downloadHtml).toContain("Confirm or Edit Your Child's Details");
-    expect(downloadHtml).toContain(
-      "Enter your child's name and choose their character below to generate your 3 personalized PDFs",
-    );
-    expect(downloadHtml).toContain("Generating for:");
+    expect(downloadHtml).toContain('id="readyView" hidden');
+    expect(downloadHtml).toContain('id="fallbackView" hidden');
+    expect(downloadHtml).toContain("Unlock My Downloads");
+    expect(downloadHtml).toContain("url(img/cover-\" + variant.key + \".jpg)");
+    expect(downloadHtml).not.toContain("url(img/cover-\" + st.char");
     expect(downloadHtml).toContain("charsBoy");
     expect(downloadHtml).toContain("charsGirl");
     expect(bookJs).toContain('name: ""');
     expect(bookJs).toContain("BOOK.variants");
     expect(bookJs).toContain("resolveVariantKey");
     expect(bookJs).toContain('"cover-" + variantKey + ".jpg"');
-    expect(bookJs).toContain('"scene1-" + variantKey + ".jpg"');
+    expect(bookJs).toContain('"scene" + (i + 1) + "-" + variantKey + ".jpg"');
+    expect(bookJs).toContain('"color3-" + variantKey + ".jpg"');
+    expect(bookJs).toContain('"color" + (i + 1) + "-" + variantKey + ".jpg"');
+    expect(bookJs).not.toContain('"-" + ch + ".jpg"');
     expect(bookJs).toContain("slide-5-certificate-ready.jpg");
   });
 });

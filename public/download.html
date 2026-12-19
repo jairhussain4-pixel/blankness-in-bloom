@@ -4,35 +4,42 @@
 </head><body>
 <div class="bar">Thank you for your order! Your files are generated right here in your browser, in seconds.</div>
 <div class="wrap">
-<h1 id="hello">Your Christmas Book Download</h1>
-<p class="sub">Confirm your child's details below, then tap each button to download your 3 personalized US Letter PDFs. You can change the name anytime to make another copy for a sibling or cousin.</p>
-<div class="grid">
- <div class="card">
-  <h2 class="card-title">Confirm or Edit Your Child's Details</h2>
-  <label class="step" for="name"><span>1</span>Child's name</label>
-  <input type="text" id="name" maxlength="18" autocomplete="off" required placeholder="e.g., Noah">
-  <label class="step"><span>2</span>Character</label>
-  <p class="char-group-label">Boy</p>
-  <div class="chars" id="charsBoy"></div>
-  <p class="char-group-label">Girl</p>
-  <div class="chars" id="charsGirl"></div>
-  <label class="step" for="from"><span>3</span>Who is it from? <span class="opt">(optional)</span></label>
-  <input type="text" id="from" maxlength="60" placeholder="e.g., Love, Grandma &amp; Grandpa">
-
-  <div class="prompt-box" id="namePrompt" hidden>Enter your child's name and choose their character below to generate your 3 personalized PDFs.</div>
-  <div class="gen-pill empty" id="generatingFor" aria-live="polite">Waiting for child's name</div>
-
-  <div class="btns">
-   <button class="dl a" data-kind="storybook" disabled>📖<span>Download Illustrated Storybook PDF<small>9 full-color pages · US Letter</small></span></button>
-   <button class="dl b" data-kind="coloring" disabled>🖍️<span>Download Coloring Book PDF<small>8 black-and-white pages to color</small></span></button>
-   <button class="dl c" data-kind="certificate" disabled>🏅<span>Download Santa's Helper Certificate PDF<small>1 page · ready to frame</small></span></button>
+  <div id="readyView" hidden>
+    <h1 id="hello">Your Christmas Book Is Ready!</h1>
+    <div class="grid">
+      <div class="card">
+        <div class="btns" style="margin-top:0">
+          <button class="dl a" data-kind="storybook">📖<span>Download Illustrated Storybook PDF<small>9 full-color pages · US Letter</small></span></button>
+          <button class="dl b" data-kind="coloring">🖍️<span>Download Coloring Book PDF<small>8 black-and-white pages to color</small></span></button>
+          <button class="dl c" data-kind="certificate">🏅<span>Download Santa's Helper Certificate PDF<small>1 page · ready to frame</small></span></button>
+        </div>
+        <p class="muted" id="status" aria-live="polite"></p>
+        <p class="muted" style="margin-bottom:0"><b>Printing tips:</b> Standard US Letter (8.5&times;11&quot;), choose &ldquo;Fit to page&rdquo;, and print the storybook in color &mdash; or open any PDF right on a tablet tonight.</p>
+      </div>
+      <div class="cv"><div class="cover" id="cover"><div class="t"><div class="t1">The Night</div><div class="nm" id="cName"></div><div class="t2">Saved Christmas</div></div></div></div>
+    </div>
   </div>
-  <p class="muted" id="status" aria-live="polite"></p>
-  <p class="muted"><b>Printing tips:</b> US Letter (8.5×11"), "Fit to page", color for the storybook. On a phone or tablet the PDF opens to read tonight, no printer needed.</p>
-  <p class="muted">Need help? Just reply to your Whop receipt email.</p>
- </div>
- <div class="cv"><div class="cover" id="cover"><div class="t"><div class="t1">The Night</div><div class="nm" id="cName">Your Child</div><div class="t2">Saved Christmas</div></div></div></div>
-</div></div>
+
+  <div id="fallbackView" hidden>
+    <h1>Unlock Your Christmas Book Downloads</h1>
+    <p class="sub">Enter your child's name and choose their character below to prepare your 3 personalized PDFs.</p>
+    <div class="card" style="max-width:560px">
+      <form id="fallbackForm" novalidate>
+        <label class="step" for="name"><span>1</span>Child's name</label>
+        <input type="text" id="name" maxlength="18" autocomplete="off" required placeholder="e.g., Noah">
+        <label class="step"><span>2</span>Character</label>
+        <p class="char-group-label">Boy</p>
+        <div class="chars" id="charsBoy"></div>
+        <p class="char-group-label">Girl</p>
+        <div class="chars" id="charsGirl"></div>
+        <label class="step" for="from"><span>3</span>Who is it from? <span class="opt">(optional)</span></label>
+        <input type="text" id="from" maxlength="60" placeholder="e.g., Love, Grandma &amp; Grandpa">
+        <div class="prompt-box" id="namePrompt" hidden>Please enter your child's name above to unlock your 3 personalized PDFs.</div>
+        <button type="submit" class="cta" id="unlockBtn">Unlock My Downloads</button>
+      </form>
+    </div>
+  </div>
+</div>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="book.js"></script>
 <script>
@@ -72,15 +79,22 @@
     });
   }
 })();
-const st = loadState();
-const $ = id => document.getElementById(id);
-$("name").value = sanitizeName(st.name);
-$("from").value = cleanFrom(st.from);
 
+const st = loadState();
+st.name = sanitizeName(st.name);
+st.from = cleanFrom(st.from);
+const initialVariant = findVariant(st.variant) || variantForPdfChar(st.char);
+st.variant = initialVariant.key;
+st.char = initialVariant.pdfChar;
+
+const $ = id => document.getElementById(id);
 const charsBoy = $("charsBoy");
 const charsGirl = $("charsGirl");
 const dlButtons = Array.from(document.querySelectorAll(".dl"));
 let busyDownloading = false;
+
+$("name").value = st.name;
+$("from").value = st.from;
 
 BOOK.variants.forEach(v => {
   const b = document.createElement("button");
@@ -92,66 +106,71 @@ BOOK.variants.forEach(v => {
   b.onclick = () => {
     st.variant = v.key;
     st.char = v.pdfChar;
-    render();
+    renderFallbackChars();
   };
   (v.gender === "boy" ? charsBoy : charsGirl).appendChild(b);
 });
 
-function render() {
-  const clean = sanitizeName($("name").value);
-  st.name = clean;
-  st.from = $("from").value;
-  const variant = findVariant(st.variant) || variantForPdfChar(st.char);
-  st.variant = variant.key;
-  st.char = variant.pdfChar;
-
-  const hasName = clean.length > 0;
-  $("namePrompt").hidden = hasName;
-
-  const genPill = $("generatingFor");
-  if (hasName) {
-    genPill.classList.remove("empty");
-    genPill.textContent = "Generating for: " + clean;
-    $("hello").textContent = clean + "'s Christmas Book Is Ready!";
-    $("cName").textContent = clean;
-  } else {
-    genPill.classList.add("empty");
-    genPill.textContent = "Enter child's name above to unlock your PDFs";
-    $("hello").textContent = "Your Christmas Book Download";
-    $("cName").textContent = "Your Child";
-  }
-
-  const previewName = $("cName").textContent;
-  $("cName").style.fontSize = previewName.length > 9
-    ? "clamp(24px," + Math.max(4.5, 9 - (previewName.length - 9) * 0.45) + "cqw,84px)"
-    : "";
-  $("cover").style.backgroundImage = "url(img/cover-" + st.char + ".jpg)";
-
+function renderFallbackChars() {
   document.querySelectorAll("#charsBoy button, #charsGirl button").forEach(b => {
     const active = b.dataset.v === st.variant;
     b.classList.toggle("on", active);
     b.setAttribute("aria-pressed", active ? "true" : "false");
   });
-
-  if (!busyDownloading) {
-    dlButtons.forEach(btn => { btn.disabled = !hasName; });
-  }
-  saveState(st);
 }
 
-$("name").addEventListener("input", render);
-$("from").addEventListener("input", render);
+function showView() {
+  const variant = findVariant(st.variant) || variantForPdfChar(st.char);
+  st.variant = variant.key;
+  st.char = variant.pdfChar;
+  const hasName = sanitizeName(st.name).length > 0;
+
+  $("readyView").hidden = !hasName;
+  $("fallbackView").hidden = hasName;
+
+  if (hasName) {
+    const clean = sanitizeName(st.name);
+    st.name = clean;
+    $("hello").textContent = clean + "'s Christmas Book Is Ready!";
+    $("cName").textContent = clean;
+    $("cName").style.fontSize = clean.length > 9
+      ? "clamp(24px," + Math.max(4.5, 9 - (clean.length - 9) * 0.45) + "cqw,84px)"
+      : "";
+    $("cover").style.backgroundImage = "url(img/cover-" + variant.key + ".jpg)";
+    saveState(st);
+  } else {
+    renderFallbackChars();
+  }
+}
+
+$("name").addEventListener("input", () => {
+  if (sanitizeName($("name").value)) $("namePrompt").hidden = true;
+});
+
+$("fallbackForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const clean = sanitizeName($("name").value);
+  if (!clean) {
+    $("namePrompt").hidden = false;
+    $("name").focus();
+    return;
+  }
+  $("namePrompt").hidden = true;
+  st.name = clean;
+  st.from = cleanFrom($("from").value);
+  saveState(st);
+  showView();
+});
 
 dlButtons.forEach(btn => {
   btn.onclick = async () => {
-    const clean = sanitizeName($("name").value);
+    if (busyDownloading) return;
+    const clean = sanitizeName(st.name);
     if (!clean) {
-      render();
-      $("name").focus();
+      showView();
       return;
     }
     st.name = clean;
-    st.from = cleanFrom($("from").value);
     saveState(st);
 
     const kind = btn.dataset.kind;
@@ -169,10 +188,10 @@ dlButtons.forEach(btn => {
     } finally {
       busyDownloading = false;
       btn.classList.remove("busy");
-      render();
+      dlButtons.forEach(b => { b.disabled = false; });
     }
   };
 });
 
-render();
+showView();
 </script></body></html>
